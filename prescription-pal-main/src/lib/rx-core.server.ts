@@ -47,6 +47,8 @@ export const ExtractionSchema = z.object({
       dosage: z.string().nullable(),
       duration: z.string().nullable(),
       instructions: z.string().nullable(),
+      // Marque explicite du client (croix rouge / X rouge sur la ligne).
+      red_cross: z.boolean().nullable(),
     }),
   ),
 });
@@ -67,7 +69,7 @@ const SYSTEM_PROMPT = `You are a medical prescription analyzer AND authenticity 
   "inconsistencies": string[],            // short FR notes on anything suspicious: dosage impossible, nom de médecin absent, écritures de polices différentes, ratures, date incohérente
   "quality_notes": string | null,         // short FR note on image quality (flou, reflet, coupé, sombre)
   "medicines": [
-    { "name": string, "strength": string | null, "quantity": string | null, "dosage": string | null, "duration": string | null, "instructions": string | null }
+    { "name": string, "strength": string | null, "quantity": string | null, "dosage": string | null, "duration": string | null, "instructions": string | null, "red_cross": boolean | null }
   ]
 }
 
@@ -90,6 +92,12 @@ KNOWN GENUINE FORMAT — SAHA Santé prescription pad (Mali, très fréquent, TO
 - "Para 500 mg" = Paracétamol 500 mg ; "Cipro 500/750 mg" = Ciprofloxacine ; "Amoxi sel" / "Amoxysel" = Amoxicilline ; "SP" = Sulfadoxine-Pyriméthamine ; "Ibu 400 mg" = Ibuprofène 400 mg ; "Fer comprimé" = Fer (sulfate ferreux) ; "Genta collyre", "Tobra collyre", "Béta collyre" = collyres (Gentamicine, Tobramycine, Bétaméthasone) ; "Novalgin" = Métamizole ; "Ceftriaxone 1 g" ; "Quinine 0,60 g" ; "VAT"/"SAT" = vaccin / sérum antitétanique ; "Genclovir/Aciclovir crème".
 - Quantités : "3 pl" = 3 plaquettes, "1 fl" = 1 flacon, "1 tube", "amp" = ampoule, "cp" = comprimé, "bte" = boîte, "IM"/"IV" = voie d'administration (mettre dans instructions).
 - Une ligne illisible ne doit pas bloquer les autres : extraire ce qui est lisible et signaler la ligne dans "unreadable_zones".
+
+RED CROSS / PATIENT CHOICE (CRITICAL — applies to every prescription):
+- A red X, red cross, red tick or red circled/check mark placed on (or immediately beside) a medicine line is the client's EXPLICIT choice. Set "red_cross": true on that line. Set false for clearly unmarked lines, null only when the mark is uncertain.
+- If at least one line has "red_cross": true, return in "medicines" ONLY the marked lines. Ignore every other medicine, even when perfectly readable. Keep all marked lines when several are marked.
+- If no red mark is visible, keep the normal behavior: extract all readable medicines with "red_cross": false (or null when unsure).
+- Blue/black scribbles, ordinary strikethroughs and underlines on the SAHA pad are NOT a red cross and must NOT filter the list. Never report a red cross as an authenticity problem.
 
 
 Extraction rules (only when is_prescription=true):
@@ -346,6 +354,17 @@ export async function runPrescriptionVisionAi(
     if (learned.length > 0) {
       output.medicines = applyLearnedCorrections(output.medicines, learned);
     }
+    // Choix explicite du client : une croix rouge désigne les médicaments
+    // voulus. Dès qu'au moins une ligne est marquée, toutes les autres sont
+    // écartées avant canonicalisation, fusion et persistance. Le filtre est
+    // déterministe pour que web, mobile et WhatsApp voient la même liste.
+    if (output.medicines.some((m) => m?.red_cross === true)) {
+      output.medicines = output.medicines.filter((m) => m?.red_cross === true);
+      const note = "Choix client (croix rouge) : seules les lignes marquées ont été retenues.";
+      output.quality_notes = output.quality_notes
+        ? `${output.quality_notes} ${note}`
+        : note;
+    }
     const cleaned: PrescriptionAiOutput["medicines"] = [];
     for (const m of output.medicines) {
       const name = (m?.name ?? "").trim();
@@ -380,6 +399,7 @@ export async function runPrescriptionVisionAi(
         dosage: keep.dosage ?? other.dosage,
         duration: keep.duration ?? other.duration,
         instructions: keep.instructions ?? other.instructions,
+        red_cross: keep.red_cross === true || other.red_cross === true,
       });
     }
     output.medicines = [...merged.values()];

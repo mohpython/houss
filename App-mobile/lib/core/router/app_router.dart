@@ -7,6 +7,7 @@ import 'package:saha_sante/features/auth/register_screen.dart';
 import 'package:saha_sante/features/doctor_rx/doctor_rx_editor_screen.dart';
 import 'package:saha_sante/features/doctor_rx/doctor_rx_home_screen.dart';
 import 'package:saha_sante/features/doctor_rx/doctor_rx_list_screen.dart';
+import 'package:saha_sante/features/doctor_rx/doctor_rx_patient_scan_screen.dart';
 import 'package:saha_sante/features/doctor_rx/doctor_rx_patients_screen.dart';
 import 'package:saha_sante/features/doctor_rx/doctor_rx_verify_screen.dart';
 import 'package:saha_sante/features/health/health_screen.dart';
@@ -204,6 +205,10 @@ class AppRouter {
           GoRoute(
             path: '/doctor-rx/patients',
             builder: (context, state) => const DoctorRxPatientsScreen(),
+          ),
+          GoRoute(
+            path: '/doctor-rx/patient-scan',
+            builder: (context, state) => const DoctorRxPatientScanScreen(),
           ),
           GoRoute(
             path: '/doctor-rx/list',

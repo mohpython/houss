@@ -55,9 +55,13 @@ function PatientRow({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") onClick();
+      }}
       className={cn(
         "flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition",
         active
@@ -78,10 +82,17 @@ function PatientRow({
           {patient.lastVisit ? ` · ${formatDateFr(patient.lastVisit)}` : ""}
         </span>
       </span>
-      <span className="shrink-0 rounded-full bg-white/[0.08] px-2 py-0.5 text-[9px] font-bold text-[#c9e5dd]">
-        {patient.prescriptions}
-      </span>
-    </button>
+      <Link
+        to="/medecin/app/ordonnances/nouvelle"
+        search={{ patientId: patient.id }}
+        onClick={(e) => e.stopPropagation()}
+        className="flex shrink-0 items-center gap-1 rounded-full border border-[#2ee0aa]/40 bg-[#2ee0aa]/10 px-2.5 py-1 text-[9px] font-bold text-[#8ff5d3] transition hover:bg-[#2ee0aa]/20"
+        aria-label={`Prescrire pour ${patient.fullName}`}
+      >
+        <FilePlus2 className="h-3 w-3" />
+        Prescrire
+      </Link>
+    </div>
   );
 }
 

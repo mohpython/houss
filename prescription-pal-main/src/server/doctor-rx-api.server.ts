@@ -5,6 +5,7 @@
  * même signature HMAC, même PDF, même envoi dans l'espace patient. Aucune
  * logique métier parallèle : ce module n'est qu'une façade HTTP.
  */
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "./db.server";
 import { toDateOnly, toPlain } from "./serialize";
@@ -219,6 +220,24 @@ export async function rxSession(userId: string) {
   };
 }
 
+export async function rxTemplates(userId: string) {
+  const doctor = await requireDoctor(userId);
+  const rows = await prisma.doctor_rx_templates.findMany({
+    where: { doctor_id: doctor.id },
+    orderBy: { updated_at: "desc" },
+    take: 12,
+    select: {
+      id: true,
+      name: true,
+      diagnosis: true,
+      advice: true,
+      items: true,
+      updated_at: true,
+    },
+  });
+  return toPlain(rows);
+}
+
 export async function rxDashboard(userId: string) {
   const doctor = await requireDoctor(userId);
   const startOfDay = new Date();
@@ -355,6 +374,34 @@ export async function rxListPatients(userId: string) {
     if (!g) return [];
     return [patientShape({ ...u, lastVisit: g._max.created_at, prescriptions: g._count._all })];
   });
+}
+
+export async function rxGetPatientByCode(userId: string, code: string) {
+  await requireDoctor(userId);
+  const hex = code
+    .trim()
+    .toUpperCase()
+    .replace(/^SAHA[-_\s]*/, "")
+    .replace(/[^A-F0-9]/g, "")
+    .toLowerCase();
+  if (hex.length < 6) throw new Error("Code patient invalide");
+  // `users.id` est un UUID : Prisma n'autorise pas `startsWith` sur ce type.
+  // Le code SAHA étant les 8 premiers caractères de l'UUID, on compare en texte.
+  const matches = await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT id FROM users WHERE id::text LIKE ${`${hex}%`} LIMIT 2
+  `);
+  if (matches.length === 0) {
+    throw new Error("Aucun patient ne correspond à ce code QR");
+  }
+  if (matches.length > 1) {
+    throw new Error("Code patient ambigu : approchez-vous du médecin");
+  }
+  const user = await prisma.users.findUnique({
+    where: { id: matches[0].id },
+    select: PATIENT_SELECT,
+  });
+  if (!user) throw new Error("Aucun patient ne correspond à ce code QR");
+  return patientShape(user);
 }
 
 export async function rxGetPatient(userId: string, patientId: string) {

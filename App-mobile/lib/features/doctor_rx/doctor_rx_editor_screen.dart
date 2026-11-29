@@ -1,10 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 import 'package:saha_sante/core/api/api_client.dart';
 import 'package:saha_sante/core/l10n/app_locale.dart';
 import 'package:saha_sante/core/theme/app_colors.dart';
@@ -42,7 +46,7 @@ class _RxItem {
       };
 
   void apply(Map<String, dynamic> json) {
-    medicine.text = '${json['medicine_name'] ?? ''}';
+    medicine.text = '${json['medicine_name'] ?? json['medicineName'] ?? ''}';
     dosage.text = '${json['dosage'] ?? ''}';
     form.text = '${json['form'] ?? ''}';
     quantity.text = '${json['quantity'] ?? ''}';
@@ -85,6 +89,21 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
   final _advice = TextEditingController();
   late final TextEditingController _dateController;
   final List<_RxItem> _items = [_RxItem()];
+  final List<bool> _itemDetails = [false];
+  final List<Map<String, dynamic>> _templates = [];
+  final Map<String, String> _fieldErrors = {};
+  final FocusNode _patientFocus = FocusNode();
+  final FocusNode _medicineFocus = FocusNode();
+  final FocusNode _identityFocus = FocusNode();
+  final SpeechToText _speech = SpeechToText();
+  final FlutterTts _helpTts = FlutterTts();
+
+  Timer? _autosaveTimer;
+  bool _speechReady = false;
+  bool _savingSilent = false;
+  bool _helpSpeaking = false;
+  String? _dictatingField;
+  String? _savedAt;
 
   String _patientId = '';
   String? _rxId;
@@ -102,10 +121,21 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
     super.initState();
     _dateController = TextEditingController(text: _date);
     _load();
+    unawaited(_loadTemplates());
+    unawaited(_initSpeech());
+    _helpTts.setCompletionHandler(() {
+      if (mounted) setState(() => _helpSpeaking = false);
+    });
   }
 
   @override
   void dispose() {
+    _autosaveTimer?.cancel();
+    _patientFocus.dispose();
+    _medicineFocus.dispose();
+    _identityFocus.dispose();
+    unawaited(_speech.stop());
+    unawaited(_helpTts.stop());
     _dateController.dispose();
     _diagnosis.dispose();
     _reason.dispose();
@@ -174,11 +204,172 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
         item.dispose();
       }
       _items.clear();
+      _itemDetails.clear();
       for (final item in items) {
         final form = _RxItem()..apply(item);
         _items.add(form);
+        _itemDetails.add(false);
       }
     }
+  }
+
+  Future<void> _initSpeech() async {
+    try {
+      _speechReady = await _speech.initialize(
+        onError: (_) {
+          if (mounted) setState(() => _dictatingField = null);
+        },
+      );
+    } catch (_) {
+      _speechReady = false;
+    }
+  }
+
+  Future<void> _loadTemplates() async {
+    try {
+      final rows = await DoctorRxApi.templates();
+      if (!mounted) return;
+      setState(() {
+        _templates
+          ..clear()
+          ..addAll(rows.take(3));
+      });
+    } catch (_) {
+      // Les modèles sont un confort : l'éditeur reste utilisable sans eux.
+    }
+  }
+
+  void _applyTemplate(Map<String, dynamic> template) {
+    _diagnosis.text = '${template['diagnosis'] ?? ''}';
+    _advice.text = '${template['advice'] ?? ''}';
+    final raw = ((template['items'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    if (raw.isNotEmpty) {
+      for (final item in _items) {
+        item.dispose();
+      }
+      _items.clear();
+      _itemDetails.clear();
+      for (final row in raw) {
+        _items.add(_RxItem()..apply(row));
+        _itemDetails.add(false);
+      }
+    }
+    _fieldErrors.clear();
+    _scheduleAutosave();
+    showSnack(context, 'Modèle « ${template['name']} » chargé.');
+  }
+
+  void _scheduleAutosave() {
+    if (_locked) return;
+    _autosaveTimer?.cancel();
+    _autosaveTimer = Timer(const Duration(milliseconds: 1400), () {
+      unawaited(_silentSave());
+    });
+  }
+
+  Future<void> _silentSave() async {
+    if (_locked || _savingSilent || !mounted) return;
+    if (_patientId.isEmpty ||
+        !_items.any((i) => i.medicine.text.trim().isNotEmpty)) {
+      return;
+    }
+    _savingSilent = true;
+    try {
+      final saved = await DoctorRxApi.save(_payload);
+      if (!mounted) return;
+      setState(() {
+        _rxId = saved['id'] as String? ?? _rxId;
+        _number = '${saved['number'] ?? _number}';
+        _status = 'draft';
+        _savedAt = TimeOfDay.now().format(context);
+      });
+    } catch (_) {
+      // Sauvegarde silencieuse : on ne perturbe pas la saisie.
+    } finally {
+      _savingSilent = false;
+    }
+  }
+
+  bool _validate({required bool forSign}) {
+    _fieldErrors.clear();
+    if (_patientId.isEmpty) _fieldErrors['patient'] = L10n.c('erx.noPatient');
+    if (!_items.any((i) => i.medicine.text.trim().isNotEmpty)) {
+      _fieldErrors['medicine'] = L10n.c('erx.medicineRequired');
+    }
+    if (forSign && !_identity) {
+      _fieldErrors['identity'] = L10n.c('erx.identityRequired');
+    }
+    setState(() {});
+    if (_fieldErrors.isEmpty) return true;
+    final first = _fieldErrors.keys.first;
+    final focus = first == 'patient'
+        ? _patientFocus
+        : first == 'medicine'
+            ? _medicineFocus
+            : _identityFocus;
+    focus.requestFocus();
+    showSnack(context, _fieldErrors[first]!, error: true);
+    return false;
+  }
+
+  Future<void> _toggleDictation(String field) async {
+    if (_dictatingField == field) {
+      await _speech.stop();
+      if (mounted) setState(() => _dictatingField = null);
+      return;
+    }
+    if (!_speechReady || !_speech.isAvailable) {
+      if (!mounted) return;
+      showSnack(context, 'Dictée vocale indisponible sur cet appareil.', error: true);
+      return;
+    }
+    var granted = await _speech.hasPermission;
+    if (granted != true) {
+      granted = (await Permission.microphone.request()).isGranted;
+    }
+    if (granted != true) {
+      if (!mounted) return;
+      showSnack(context, 'Autorisation du microphone refusée.', error: true);
+      return;
+    }
+    setState(() => _dictatingField = field);
+    await _speech.listen(
+      onResult: (result) {
+        final text = result.recognizedWords.trim();
+        if (text.isEmpty || !mounted) return;
+        setState(() {
+          if (field == 'advice') {
+            _advice.text = _advice.text.trim().isEmpty
+                ? text
+                : '${_advice.text.trim()} $text';
+          } else {
+            _observations.text = _observations.text.trim().isEmpty
+                ? text
+                : '${_observations.text.trim()} $text';
+          }
+        });
+        _scheduleAutosave();
+      },
+      listenOptions: SpeechListenOptions(
+        localeId: 'fr_FR',
+        partialResults: false,
+        listenMode: ListenMode.confirmation,
+        cancelOnError: true,
+      ),
+    );
+    if (mounted) setState(() => _dictatingField = null);
+  }
+
+  Future<void> _toggleHelp() async {
+    if (_helpSpeaking) {
+      await _helpTts.stop();
+      if (mounted) setState(() => _helpSpeaking = false);
+      return;
+    }
+    await _helpTts.setLanguage('fr-FR');
+    await _helpTts.setSpeechRate(0.5);
+    setState(() => _helpSpeaking = true);
+    await _helpTts.speak(L10n.c('erx.stepsHelp'));
   }
 
   bool get _locked => _rxId != null && _status != 'draft';
@@ -210,6 +401,8 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
       };
 
   Future<void> _save() async {
+    if (!_validate(forSign: false)) return;
+    _autosaveTimer?.cancel();
     await _act(() async {
       final saved = await DoctorRxApi.save(_payload);
       if (!mounted) return;
@@ -217,52 +410,75 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
         _rxId = saved['id'] as String? ?? _rxId;
         _number = '${saved['number'] ?? _number}';
         _status = 'draft';
+        _savedAt = TimeOfDay.now().format(context);
       });
       showSnack(context, L10n.c('erx.saveDraft'));
     });
   }
 
   Future<void> _sign() async {
+    if (!_validate(forSign: true)) return;
+    _autosaveTimer?.cancel();
     final controller = TextEditingController();
-    final ok = await showDialog<bool>(
+    final choice = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(L10n.c('erx.sign')),
-        content: TextField(
-          controller: controller,
-          obscureText: true,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: L10n.c('erx.passwordSign'),
-            prefixIcon: const Icon(Icons.lock_outline),
-          ),
+        title: Text(L10n.c('erx.signAndSend')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: controller,
+              obscureText: true,
+              autofocus: true,
+              decoration: InputDecoration(
+                labelText: L10n.c('erx.passwordSign'),
+                prefixIcon: const Icon(Icons.lock_outline),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              L10n.c('erx.sentOk'),
+              style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+            ),
+          ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(L10n.c('common.cancel')),
           ),
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(L10n.c('erx.sign')),
+            onPressed: () => Navigator.of(dialogContext).pop('sign'),
+            child: Text(L10n.c('erx.signOnly')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop('send'),
+            child: Text(L10n.c('erx.signAndSend')),
           ),
         ],
       ),
     );
     final password = controller.text;
     controller.dispose();
-    if (ok != true || password.isEmpty || !mounted) return;
+    if (choice == null || password.isEmpty || !mounted) return;
     await _act(() async {
-      if (_rxId == null) {
-        final saved = await DoctorRxApi.save(_payload);
-        _rxId = saved['id'] as String?;
-      }
+      final saved = await DoctorRxApi.save(_payload);
+      _rxId = saved['id'] as String? ?? _rxId;
       await DoctorRxApi.sign(_rxId!, password);
       if (!mounted) return;
       setState(() => _status = 'signed');
-      showSnack(context, L10n.c('erx.signedOk'));
+      if (choice == 'send') {
+        await DoctorRxApi.send(_rxId!);
+        if (!mounted) return;
+        setState(() => _status = 'sent');
+        showSnack(context, L10n.c('erx.sentOk'));
+      } else {
+        showSnack(context, L10n.c('erx.signedOk'));
+      }
     });
   }
 
@@ -349,6 +565,7 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
           '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
       _dateController.text = _date;
     });
+    _scheduleAutosave();
   }
 
   @override
@@ -368,6 +585,11 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
         elevation: 0,
         title: Text(_number.isNotEmpty ? _number : L10n.c('erx.newRx')),
         actions: [
+          IconButton(
+            icon: Icon(_helpSpeaking ? Icons.volume_off : Icons.volume_up),
+            tooltip: L10n.c('erx.voiceHelp'),
+            onPressed: _toggleHelp,
+          ),
           if (_rxId != null)
             IconButton(
               icon: const Icon(Icons.qr_code_2),
@@ -388,11 +610,49 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          if (!_locked && _templates.isNotEmpty) ...[
+                            Text(
+                              L10n.c('erx.templates').toUpperCase(),
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
+                                color: _emerald,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              children: [
+                                for (final template in _templates)
+                                  ActionChip(
+                                    avatar: const Icon(Icons.auto_stories_outlined, size: 16),
+                                    label: Text('${template['name'] ?? ''}'),
+                                    onPressed: () => _applyTemplate(template),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          if (!_locked && _savedAt != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                '${L10n.c('erx.autoSaved')} · $_savedAt',
+                                style: const TextStyle(fontSize: 11, color: _muted),
+                              ),
+                            ),
                           _paperSheet(
                             children: [
                               _paperHeader(number: _number),
                               _paperSectionTitle(L10n.c('erx.patient')),
-                              _paperPatient(name: name, details: details),
+                              Focus(
+                                focusNode: _patientFocus,
+                                child: _paperPatient(name: name, details: details),
+                              ),
+                              if (_fieldErrors['patient'] != null)
+                                _inlineError(_fieldErrors['patient']!),
                               if (_status.isNotEmpty) ...[
                                 const SizedBox(height: 10),
                                 statusChip(
@@ -421,6 +681,8 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
                               ),
                               const SizedBox(height: 10),
                               _paperSectionTitle(L10n.c('erx.medicine')),
+                              if (_fieldErrors['medicine'] != null)
+                                _inlineError(_fieldErrors['medicine']!),
                               ...List.generate(_items.length, (index) {
                                 return _paperItem(_items[index], index);
                               }),
@@ -428,7 +690,11 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
                                 Padding(
                                   padding: const EdgeInsets.symmetric(vertical: 6),
                                   child: TextButton.icon(
-                                    onPressed: () => setState(() => _items.add(_RxItem())),
+                                    onPressed: () => setState(() {
+                                      _items.add(_RxItem());
+                                      _itemDetails.add(false);
+                                      _scheduleAutosave();
+                                    }),
                                     icon: const Icon(Icons.add, size: 17),
                                     label: Text(L10n.c('erx.addMedicine')),
                                   ),
@@ -440,6 +706,7 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
                                 _observations,
                                 readOnly: _locked,
                                 maxLines: 3,
+                                suffix: _locked ? null : _dictationButton('observations'),
                               ),
                               _paperSectionTitle(L10n.c('erx.advice')),
                               _paperField(
@@ -447,13 +714,18 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
                                 _advice,
                                 readOnly: _locked,
                                 maxLines: 3,
+                                suffix: _locked ? null : _dictationButton('advice'),
                               ),
                               const SizedBox(height: 8),
                               CheckboxListTile.adaptive(
                                 value: _identity,
+                                focusNode: _identityFocus,
                                 onChanged: _locked
                                     ? null
-                                    : (v) => setState(() => _identity = v ?? false),
+                                    : (v) {
+                                        setState(() => _identity = v ?? false);
+                                        _scheduleAutosave();
+                                      },
                                 title: Text(
                                   L10n.c('erx.identity'),
                                   style: const TextStyle(fontSize: 12, color: _ink),
@@ -461,39 +733,33 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
                                 controlAffinity: ListTileControlAffinity.leading,
                                 contentPadding: EdgeInsets.zero,
                               ),
-                              _paperSignature(),
+                              if (_fieldErrors['identity'] != null)
+                                 _inlineError(_fieldErrors['identity']!),
+                               _paperSignature(),
                             ],
                           ),
                           const SizedBox(height: 12),
                           if (!_locked) ...[
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: actionButton(
-                                    L10n.c('erx.saveDraft'),
-                                    _busy ? null : _save,
-                                    icon: Icons.save_outlined,
-                                    color: AppColors.surface,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: actionButton(
-                                    L10n.c('erx.sign'),
-                                    _busy ? null : _sign,
-                                    icon: Icons.draw_outlined,
-                                  ),
-                                ),
-                              ],
+                            actionButton(
+                              L10n.c('erx.signAndSend'),
+                              _busy ? null : _sign,
+                              icon: Icons.send_outlined,
                             ),
-                            if (_status == 'signed') ...[
-                              const SizedBox(height: 10),
-                              actionButton(
-                                L10n.c('erx.send'),
-                                _busy ? null : _send,
-                                icon: Icons.send_outlined,
-                              ),
-                            ],
+                            const SizedBox(height: 8),
+                            actionButton(
+                              L10n.c('erx.saveDraft'),
+                              _busy ? null : _save,
+                              icon: Icons.save_outlined,
+                              color: AppColors.surface,
+                            ),
+                          ],
+                          if (_status == 'signed' && !_busy) ...[
+                            const SizedBox(height: 10),
+                            actionButton(
+                              L10n.c('erx.send'),
+                              _busy ? null : _send,
+                              icon: Icons.send_outlined,
+                            ),
                           ],
                           if (_rxId != null) ...[
                             const SizedBox(height: 10),
@@ -620,48 +886,86 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
     int maxLines = 1,
     VoidCallback? onTap,
     Widget? suffix,
+    FocusNode? focus,
+    String? error,
   }) {
     return Container(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: _rule)),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: error != null ? Colors.red.shade700 : _rule),
+        ),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            width: 88,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
-                label.toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
-                  color: _emerald,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 88,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    label.toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                      color: _emerald,
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              readOnly: readOnly,
-              onTap: onTap,
-              maxLines: maxLines,
-              style: const TextStyle(fontSize: 13, color: _ink, height: 1.35),
-              decoration: InputDecoration(
-                hintText: label,
-                hintStyle: const TextStyle(color: Color(0xFFA7B7B2), fontStyle: FontStyle.italic),
-                suffixIcon: suffix,
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  focusNode: focus,
+                  readOnly: readOnly,
+                  onTap: onTap,
+                  onChanged: readOnly ? null : (_) => _scheduleAutosave(),
+                  maxLines: maxLines,
+                  style: const TextStyle(fontSize: 13, color: _ink, height: 1.35),
+                  decoration: InputDecoration(
+                    hintText: label,
+                    hintStyle: const TextStyle(
+                      color: Color(0xFFA7B7B2),
+                      fontStyle: FontStyle.italic,
+                    ),
+                    suffixIcon: suffix,
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
+          if (error != null) _inlineError(error),
         ],
       ),
+    );
+  }
+
+  Widget _inlineError(String message) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, left: 88),
+      child: Text(
+        message,
+        style: TextStyle(fontSize: 10, color: Colors.red.shade700),
+      ),
+    );
+  }
+
+  Widget _dictationButton(String field) {
+    final active = _dictatingField == field;
+    return IconButton(
+      icon: Icon(
+        active ? Icons.mic_off : Icons.mic_none,
+        size: 18,
+        color: active ? Colors.red.shade700 : _emerald,
+      ),
+      tooltip: active ? L10n.c('erx.stopDictation') : L10n.c('erx.dictate'),
+      onPressed: () => _toggleDictation(field),
     );
   }
 
@@ -701,22 +1005,51 @@ class _DoctorRxEditorScreenState extends State<DoctorRxEditorScreen> {
                   icon: const Icon(Icons.delete_outline, size: 17, color: Color(0xFF9B6B6B)),
                   onPressed: () {
                     item.dispose();
-                    setState(() => _items.removeAt(index));
+                    setState(() {
+                      _items.removeAt(index);
+                      _itemDetails.removeAt(index);
+                      _scheduleAutosave();
+                    });
                   },
                 ),
               ],
             ],
           ),
           const SizedBox(height: 4),
-          _paperField(L10n.c('erx.medicine'), item.medicine, readOnly: _locked),
-          _paperField(L10n.c('erx.dosage'), item.dosage, readOnly: _locked),
-          _paperField(L10n.c('erx.form'), item.form, readOnly: _locked),
-          _paperField(L10n.c('erx.quantity'), item.quantity, readOnly: _locked),
+          _paperField(
+            L10n.c('erx.medicine'),
+            item.medicine,
+            readOnly: _locked,
+            focus: index == 0 ? _medicineFocus : null,
+            error: index == 0 ? _fieldErrors['medicine'] : null,
+          ),
           _paperField(L10n.c('erx.posology'), item.posology, readOnly: _locked),
-          _paperField(L10n.c('erx.frequency'), item.frequency, readOnly: _locked),
-          _paperField(L10n.c('erx.duration'), item.duration, readOnly: _locked),
-          _paperField(L10n.c('erx.route'), item.route, readOnly: _locked),
-          _paperField(L10n.c('erx.instructions'), item.instructions, readOnly: _locked),
+          if (!_locked)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => setState(
+                  () => _itemDetails[index] = !_itemDetails[index],
+                ),
+                icon: Icon(
+                  _itemDetails[index] ? Icons.expand_less : Icons.expand_more,
+                  size: 16,
+                ),
+                label: Text(
+                  L10n.c('erx.details'),
+                  style: const TextStyle(fontSize: 11),
+                ),
+              ),
+            ),
+          if (_itemDetails[index]) ...[
+            _paperField(L10n.c('erx.dosage'), item.dosage, readOnly: _locked),
+            _paperField(L10n.c('erx.form'), item.form, readOnly: _locked),
+            _paperField(L10n.c('erx.quantity'), item.quantity, readOnly: _locked),
+            _paperField(L10n.c('erx.frequency'), item.frequency, readOnly: _locked),
+            _paperField(L10n.c('erx.duration'), item.duration, readOnly: _locked),
+            _paperField(L10n.c('erx.route'), item.route, readOnly: _locked),
+            _paperField(L10n.c('erx.instructions'), item.instructions, readOnly: _locked),
+          ],
         ],
       ),
     );

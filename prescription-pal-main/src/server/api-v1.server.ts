@@ -54,6 +54,7 @@ import {
   rxDashboard,
   rxGet,
   rxGetPatient,
+  rxGetPatientByCode,
   rxList,
   rxListPatients,
   rxPdf,
@@ -63,6 +64,7 @@ import {
   rxSend,
   rxSession,
   rxSign,
+  rxTemplates,
   rxVerify,
 } from "./doctor-rx-api.server";
 
@@ -3852,6 +3854,10 @@ async function doctorRxPatientGet(ctx: Ctx) {
   const data = await body(ctx, z.object({ patientId: z.string().uuid() }));
   return json(await rxGetPatient(requireUser(ctx), data.patientId));
 }
+async function doctorRxPatientByCode(ctx: Ctx) {
+  const data = await body(ctx, z.object({ code: z.string().trim().min(6).max(40) }));
+  return json(await rxGetPatientByCode(requireUser(ctx), data.code));
+}
 async function doctorRxList(ctx: Ctx) {
   const data = await body(
     ctx,
@@ -3893,6 +3899,9 @@ async function doctorRxQr(ctx: Ctx) {
   const userId = requireUser(ctx);
   const data = await body(ctx, z.object({ id: z.string().uuid() }));
   return json(await rxQr(userId, data.id));
+}
+async function doctorRxTemplates(ctx: Ctx) {
+  return json({ templates: await rxTemplates(requireUser(ctx)) });
 }
 async function doctorRxVerify(ctx: Ctx) {
   const data = await body(ctx, z.object({ token: z.string().trim().min(8).max(120) }));
@@ -3982,6 +3991,7 @@ const ROUTES: Array<[string, string, Handler]> = [
   ["GET", "doctor-rx/patients", doctorRxPatients],
   ["POST", "doctor-rx/patients/search", doctorRxPatientsSearch],
   ["POST", "doctor-rx/patients/get", doctorRxPatientGet],
+  ["POST", "doctor-rx/patients/by-code", doctorRxPatientByCode],
   ["POST", "doctor-rx/prescriptions/list", doctorRxList],
   ["POST", "doctor-rx/prescriptions/get", doctorRxGet],
   ["POST", "doctor-rx/prescriptions/save", doctorRxSave],
@@ -3989,6 +3999,7 @@ const ROUTES: Array<[string, string, Handler]> = [
   ["POST", "doctor-rx/prescriptions/send", doctorRxSend],
   ["POST", "doctor-rx/prescriptions/pdf", doctorRxPdf],
   ["POST", "doctor-rx/prescriptions/qr", doctorRxQr],
+  ["GET", "doctor-rx/templates", doctorRxTemplates],
   ["POST", "doctor-rx/verify", doctorRxVerify],
 
   // Administration

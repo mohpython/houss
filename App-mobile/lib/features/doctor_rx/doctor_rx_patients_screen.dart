@@ -88,6 +88,35 @@ class _DoctorRxPatientsScreenState extends State<DoctorRxPatientsScreen> {
     });
   }
 
+  /// Accepte un code SAHA brut ou une URL contenant le code / l'UUID patient.
+  String _patientCodeFromQr(String raw) {
+    final text = raw.trim();
+    final match = RegExp(r'SAHA[-_ ]?([A-Fa-f0-9]{6,8})').firstMatch(text);
+    if (match != null) return 'SAHA-${match.group(1)!.toUpperCase()}';
+    final uri = Uri.tryParse(text);
+    if (uri != null) {
+      final segments = uri.pathSegments
+          .where((s) => RegExp(r'^[A-Fa-f0-9-]{8,36}$').hasMatch(s))
+          .toList();
+      if (segments.isNotEmpty) return segments.last.replaceAll('-', '');
+    }
+    return text;
+  }
+
+  Future<void> _scanPatient() async {
+    final raw = await context.push<String>('/doctor-rx/patient-scan');
+    if (raw == null || raw.trim().isEmpty || !mounted) return;
+    try {
+      final patient = await DoctorRxApi.getPatientByCode(_patientCodeFromQr(raw));
+      if (!mounted) return;
+      _open(patient);
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message, error: true);
+    } catch (_) {
+      if (mounted) showSnack(context, L10n.c('api.unexpected'), error: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     L10n.bind(context);
@@ -125,6 +154,16 @@ class _DoctorRxPatientsScreenState extends State<DoctorRxPatientsScreen> {
                             icon: const Icon(Icons.arrow_forward),
                             onPressed: _search,
                           ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: _scanPatient,
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: Text(L10n.c('erx.scanPatient')),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(44),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -185,7 +224,7 @@ class _DoctorRxPatientsScreenState extends State<DoctorRxPatientsScreen> {
             ),
           ),
           actionButton(
-            L10n.c('erx.choosePatient'),
+            L10n.c('erx.prescribe'),
             () => _open(p),
             dense: true,
           ),

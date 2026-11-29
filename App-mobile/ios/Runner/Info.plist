@@ -18,6 +18,8 @@
 		<string>SAHA Santé accède à vos photos pour envoyer une ordonnance déjà enregistrée.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>SAHA Santé utilise votre position pour trouver la pharmacie la plus proche et organiser la livraison.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>SAHA Santé utilise le microphone pour dicter les conseils et les observations du médecin.</string>
 		<key>CFBundleName</key>
 		<string>saha_sante</string>
 		<key>CFBundlePackageType</key>

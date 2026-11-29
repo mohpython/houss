@@ -25,6 +25,16 @@ class DoctorRxApi {
   static Future<Map<String, dynamic>> getPatient(String id) =>
       _api.post('/doctor-rx/patients/get', {'patientId': id});
 
+  /// Recherche un patient à partir du code SAHA contenu dans son QR code.
+  static Future<Map<String, dynamic>> getPatientByCode(String code) =>
+      _api.post('/doctor-rx/patients/by-code', {'code': code});
+
+  /// Modèles privés du médecin, utilisés en accès rapide dans l'éditeur.
+  static Future<List<Map<String, dynamic>>> templates() async {
+    final data = await _api.get('/doctor-rx/templates');
+    return ((data['templates'] as List?) ?? const []).cast<Map<String, dynamic>>();
+  }
+
   static Future<List<Map<String, dynamic>>> listPrescriptions({
     String status = 'all',
     String query = '',
