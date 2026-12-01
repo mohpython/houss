@@ -155,6 +155,10 @@ export type ExtractResult = {
  * - moderate: low confidence, low authenticity, inconsistencies, expired date
  * - minor: date missing but medicines clear, single unreadable zone, image quality
  */
+function isDateIssue(text: string): boolean {
+  return /date|année|annee|p[eé]rim[eé]|expir|futur/i.test(text);
+}
+
 export function classifySeverity(res: {
   count: number;
   dateStatus: "valid" | "expired" | "future" | "missing";
@@ -165,29 +169,27 @@ export function classifySeverity(res: {
   qualityNotes: string | null;
 }): { severity: ReviewSeverity; blocking: boolean; reasons: string[] } {
   const reasons: string[] = [];
+  const unreadableZones = res.unreadableZones.filter((z) => !isDateIssue(z));
+  const inconsistencies = res.inconsistencies.filter((i) => !isDateIssue(i));
 
   if (res.count === 0) reasons.push("Aucun médicament détecté");
-  if (res.dateStatus === "missing") reasons.push("Date illisible ou absente");
-  if (res.dateStatus === "expired") reasons.push("Ordonnance périmée (> 90 jours)");
   if (res.confidence < 60) reasons.push(`Confiance IA faible (${res.confidence}%)`);
   if (res.authenticityScore < 70)
     reasons.push(`Score d'authenticité faible (${res.authenticityScore}%)`);
-  for (const z of res.unreadableZones) reasons.push(`Zone illisible : ${z}`);
-  for (const i of res.inconsistencies) reasons.push(`Incohérence : ${i}`);
+  for (const z of unreadableZones) reasons.push(`Zone illisible : ${z}`);
+  for (const i of inconsistencies) reasons.push(`Incohérence : ${i}`);
   if (res.qualityNotes) reasons.push(`Qualité image : ${res.qualityNotes}`);
 
-  const critical = res.count === 0 || res.dateStatus === "future" || res.authenticityScore < 50;
+  // Focus médicaments uniquement : les problèmes de date ne bloquent pas le parcours.
+  const critical = res.count === 0 || res.authenticityScore < 50;
   const moderate =
     !critical &&
-    (res.dateStatus === "expired" ||
-      res.confidence < 60 ||
-      res.authenticityScore < 70 ||
-      res.inconsistencies.length > 0);
+    (res.confidence < 60 || res.authenticityScore < 70 || inconsistencies.length > 0);
 
   const minor =
     !critical &&
     !moderate &&
-    (res.dateStatus === "missing" || res.unreadableZones.length > 0 || res.qualityNotes !== null);
+    (unreadableZones.length > 0 || res.qualityNotes !== null);
 
   const severity: ReviewSeverity = critical
     ? "critical"
@@ -197,17 +199,7 @@ export function classifySeverity(res: {
         ? "minor"
         : "minor";
 
-  // Seuls les cas réellement infaisibles arrêtent le parcours : document qui
-  // n'est pas une ordonnance, aucun médicament lisible, date future, ou
-  // ordonnance périmée (légalement non délivrable). Les doutes « modérés »
-  // (confiance moyenne, note de qualité, zone illisible) ne bloquent plus :
-  // ils sont signalés à l'équipe en arrière-plan pendant que le patient
-  // continue. Une ordonnance manuscrite a presque toujours une zone
-  // hésitante ; bloquer pour cela rendait le scan inutilisable.
-  // Une date périmée n'arrête PAS le parcours tant que des médicaments ont été
-  // extraits : on laisse la date pour le moment et on continue sur les
-  // médicaments présents.
-  const blocking = critical || (res.dateStatus === "expired" && res.count === 0);
+  const blocking = critical;
 
   return { severity, blocking, reasons };
 }
@@ -498,30 +490,9 @@ export async function extractPrescriptionCore(
     const resolved = resolveRxDate(rawDate, output.prescription_date_iso);
     // An implausible year (too old / too far ahead) is treated as unreadable.
     const isoDate = resolved.implausibleYear ? null : resolved.iso;
-    if (resolved.yearConflict)
-      output.inconsistencies.push("Année de la date incertaine (lecture IA corrigée)");
-    if (resolved.implausibleYear) output.unreadable_zones.push("année de la date invraisemblable");
+    // Focus médicaments : on ne génère plus d'erreurs de date.
     const dateStatus = rxDateStatus(isoDate);
-
-    if (dateStatus === "future") {
-      // Date dans le futur : on ne bloque plus l'extraction, on signale à l'admin.
-      output.inconsistencies.push("Date de l'ordonnance dans le futur");
-      await prisma.audit_logs.create({
-        data: {
-          actor_user_id: actorUserId,
-          action: "prescription_flagged",
-          entity: "prescription",
-          entity_id: rx.id,
-          meta: { reason: "future_date", date: isoDate },
-        },
-      });
-    }
-
-    // No readable date => authenticity penalty, the document stays reviewable.
-    const confidence =
-      dateStatus === "missing"
-        ? Math.max(0, Math.round(output.confidence * 0.7))
-        : output.confidence;
+    const confidence = output.confidence;
 
     await prisma.prescriptions.update({
       where: { id: rx.id },
@@ -574,6 +545,8 @@ export async function extractPrescriptionCore(
       },
     });
 
+    const unreadableZones = (output.unreadable_zones ?? []).filter((z) => !isDateIssue(z));
+    const inconsistencies = (output.inconsistencies ?? []).filter((i) => !isDateIssue(i));
     const baseResult = {
       ok: true as const,
       confidence,
@@ -582,8 +555,8 @@ export async function extractPrescriptionCore(
       prescriptionDate: isoDate,
       prescriptionDateRaw: rawDate,
       dateStatus,
-      unreadableZones: output.unreadable_zones ?? [],
-      inconsistencies: output.inconsistencies ?? [],
+      unreadableZones,
+      inconsistencies,
       qualityNotes: output.quality_notes ?? null,
       medicines: output.medicines.map((m) => ({
         name: m.name,

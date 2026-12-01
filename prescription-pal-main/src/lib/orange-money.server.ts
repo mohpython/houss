@@ -164,9 +164,11 @@ export async function initOrangePayment(
   });
   const json = (await res.json().catch(() => ({}))) as Record<string, any>;
   if (!res.ok) {
-    throw new Error(
-      json.message || json.error_description || `Orange Money init failed [${res.status}]`,
-    );
+    const detail =
+      [json.description, json.details, json.message, json.error_description]
+        .filter(Boolean)
+        .join(" | ") || JSON.stringify(json);
+    throw new Error(`Orange Money init failed [${res.status}]: ${detail}`);
   }
   const payToken = json.pay_token || json.data?.pay_token;
   const paymentUrl = json.payment_url || json.data?.payment_url;

@@ -19,7 +19,6 @@ import { toast } from "sonner";
 import { AlertTriangle, MapPin, Trash2, Zap, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { RxDateBadge } from "@/components/RxDateBadge";
-import { rxDateStatus } from "@/lib/date-utils";
 
 export const Route = createFileRoute("/_authenticated/app/prescriptions/$id/")({
   component: Detail,
@@ -115,10 +114,6 @@ function Detail() {
     });
 
   const autoReserve = async () => {
-    if (dateBlocked) {
-      toast.error(dateStatus === "expired" ? t("rxDate.blockExpired") : t("rxDate.blockFuture"));
-      return;
-    }
     setAutoBusy(true);
     try {
       const geo = await getGeo();
@@ -142,8 +137,6 @@ function Detail() {
   };
 
   const lowConfidence = rx && rx.ai_confidence !== null && rx.ai_confidence < 85;
-  const dateStatus = rxDateStatus(rx?.prescription_date);
-  const dateBlocked = dateStatus === "expired" || dateStatus === "future";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
@@ -189,12 +182,11 @@ function Detail() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-sm font-medium">{t("rxDate.title")}</div>
-                <p className="text-xs text-muted-foreground">
-                  {rx.prescription_date_raw
-                    ? t("rxDate.readOnDoc", { value: rx.prescription_date_raw })
-                    : t("rxDate.notReadable")}
-                  {rx.date_source === "manual" ? ` · ${t("rxDate.manual")}` : ""}
-                </p>
+                {rx.prescription_date_raw && (
+                  <p className="text-xs text-muted-foreground">
+                    {t("rxDate.readOnDoc", { value: rx.prescription_date_raw })}
+                  </p>
+                )}
               </div>
               <RxDateBadge date={rx.prescription_date} />
             </div>
@@ -208,16 +200,6 @@ function Detail() {
               />
               <span className="text-xs text-muted-foreground">{t("rxDate.correctHint")}</span>
             </div>
-            {dateStatus === "expired" && (
-              <div className="mt-3 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
-                {t("rxDate.blockExpired")}
-              </div>
-            )}
-            {dateStatus === "missing" && (
-              <div className="mt-3 rounded-md border border-warning/30 bg-warning/5 p-3 text-xs text-warning">
-                {t("rxDate.warnMissing")}
-              </div>
-            )}
           </Card>
 
           <h2 className="mt-6 text-lg font-semibold">{t("rxDetail.medicines")}</h2>
@@ -279,7 +261,7 @@ function Detail() {
 
           <div className="mt-6 flex flex-wrap gap-3">
             {items && items.length > 0 && (
-              <Button onClick={autoReserve} disabled={autoBusy || dateBlocked} size="lg">
+              <Button onClick={autoReserve} disabled={autoBusy} size="lg">
                 {autoBusy ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (

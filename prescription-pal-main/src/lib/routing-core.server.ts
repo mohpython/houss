@@ -181,17 +181,7 @@ export async function quotePharmaciesCore(input: QuoteInput): Promise<QuoteResul
   });
   if (!rx || rx.patient_id !== input.patientId) throw new Error("Ordonnance introuvable");
 
-  const dateStatus = rxDateStatus(
-    rx.prescription_date ? rx.prescription_date.toISOString().slice(0, 10) : null,
-  );
-  if (dateStatus === "expired") {
-    throw new Error(
-      "Cette ordonnance a plus de 3 mois : elle est expirée et ne peut plus être envoyée à une pharmacie.",
-    );
-  }
-  if (dateStatus === "future") {
-    throw new Error("La date de cette ordonnance est invalide (dans le futur).");
-  }
+  // Focus médicaments : la date ne bloque plus la recherche de pharmacies.
 
   const itemSelect = {
     id: true,

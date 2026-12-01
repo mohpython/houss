@@ -447,17 +447,8 @@ function Scan() {
         meds: res.medicines ?? [],
       });
 
-      // Une date périmée ne doit pas empêcher l'extraction des médicaments :
-      // on laisse la date pour le moment et on se focalise sur les médicaments
-      // présents sur l'ordonnance. Sans médicament lisible, on bloque.
-      if (res.dateStatus === "expired" && res.count === 0) {
-        setFailed(t("auto.expired"));
-        return;
-      }
-
       if (res.blocking) {
-        // Document non reconnu, aucun médicament lisible ou date future :
-        // un humain doit regarder avant toute commande.
+        // Document non reconnu ou aucun médicament lisible : un humain doit regarder.
         await flagForReview({
           data: {
             prescriptionId: rxId,
@@ -477,18 +468,6 @@ function Scan() {
           },
         });
         setReview(res.reasons.join(" · "));
-        return;
-      }
-
-      // Date absente mais médicaments lisibles : une seule saisie suffit,
-      // sans jeter l'extraction déjà faite.
-      if (res.dateStatus === "missing" && res.count > 0) {
-        setCorrection({
-          rxId,
-          needsDate: true,
-          needsRetake: res.qualityNotes !== null && res.qualityNotes !== "",
-          reasons: res.reasons,
-        });
         return;
       }
 
