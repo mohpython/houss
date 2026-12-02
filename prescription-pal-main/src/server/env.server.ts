@@ -67,10 +67,10 @@ export const env = {
     return str("AI_API_KEY");
   },
   get aiModelVision() {
-    return str("AI_MODEL_VISION", "google/gemini-3.5-flash");
+    return str("AI_MODEL_VISION", "google/gemini-3.1-flash-lite");
   },
   get aiModelText() {
-    return str("AI_MODEL_TEXT", "google/gemini-3.5-flash");
+    return str("AI_MODEL_TEXT", "google/gemini-3.1-flash-lite");
   },
 
   // --- Synthèse vocale bambara (Svara TTS) ---
