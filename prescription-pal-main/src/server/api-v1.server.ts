@@ -3610,11 +3610,12 @@ async function adminInventoryList(ctx: Ctx) {
       id: true,
       stock_qty: true,
       price: true,
+      updated_at: true,
       medicines: {
         select: { id: true, normalized_name: true, strength: true, generic_name: true },
       },
     },
-    orderBy: { medicines: { normalized_name: "asc" } },
+    orderBy: { updated_at: "desc" },
   });
   return json(toPlain({ rows }));
 }

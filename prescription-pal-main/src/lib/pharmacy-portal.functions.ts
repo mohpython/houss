@@ -176,10 +176,12 @@ export const listPharmacyInventory = createServerFn({ method: "POST" })
         id: true,
         stock_qty: true,
         price: true,
+        updated_at: true,
         medicines: {
           select: { id: true, normalized_name: true, strength: true, generic_name: true },
         },
       },
+      orderBy: { updated_at: "desc" },
     });
     return toPlain(rows);
   });
