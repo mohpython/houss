@@ -29,6 +29,14 @@ export default defineConfig(({ mode }) => {
     resolve: {
       dedupe: ["react", "react-dom", "@tanstack/react-router", "@tanstack/react-query"],
     },
+    // Modules natifs du rendu PDF : jamais pré-bundlés par Vite (le binaire
+    // .node n'est pas lisible comme du JavaScript), ni côté client ni en SSR.
+    optimizeDeps: {
+      exclude: ["@napi-rs/canvas", "pdfjs-dist"],
+    },
+    ssr: {
+      external: ["@napi-rs/canvas", "pdfjs-dist"],
+    },
     plugins: [
       tsConfigPaths({ projects: ["./tsconfig.json"] }),
       tanstackStart({
@@ -37,8 +45,16 @@ export default defineConfig(({ mode }) => {
       }),
       nitro({
         preset: "node-server",
-        // Prisma embarque un moteur natif : on le laisse dans node_modules.
-        rollupConfig: { external: [/^@prisma\/client/, /^\.prisma/] },
+        // Prisma et le rendu PDF embarquent des modules natifs : on les laisse
+        // dans node_modules (installés par `npm ci`) au lieu de les bundler.
+        rollupConfig: {
+          external: [
+            /^@prisma\/client/,
+            /^\.prisma/,
+            /^@napi-rs\/canvas/,
+            /^pdfjs-dist/,
+          ],
+        },
       }),
       viteReact(),
       tailwindcss(),

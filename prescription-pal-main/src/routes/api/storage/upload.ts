@@ -30,13 +30,6 @@ export const Route = createFileRoute("/api/storage/upload")({
         if (!(file instanceof File)) {
           return Response.json({ error: "Fichier manquant" }, { status: 400 });
         }
-        const mime = file.type || "image/jpeg";
-        if (!ALLOWED.test(mime)) {
-          return Response.json(
-            { error: "Format non accepté (photo ou PDF uniquement)" },
-            { status: 415 },
-          );
-        }
         if (file.size > MAX_BYTES) {
           return Response.json(
             { error: "Fichier trop volumineux (15 Mo maximum)" },
@@ -44,10 +37,26 @@ export const Route = createFileRoute("/api/storage/upload")({
           );
         }
 
+        // Le type déclaré par le navigateur peut être vide ou faux (surtout
+        // pour un PDF choisi depuis certains gestionnaires Android). On lit
+        // d'abord la signature réelle du fichier, puis on retombe sur le type
+        // déclaré pour les formats non sniffés (GIF, HEIC…).
+        const { normalizeMime, sniffMime } = await import("@/server/file-type.server");
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const sniffed = sniffMime(bytes);
+        const declared = normalizeMime(file.type);
+        const mime = sniffed && ALLOWED.test(sniffed) ? sniffed : declared || "image/jpeg";
+        if (!ALLOWED.test(mime)) {
+          return Response.json(
+            { error: "Format non accepté (photo ou PDF uniquement)" },
+            { status: 415 },
+          );
+        }
+
         const { saveObject, extFromMime } = await import("@/server/storage.server");
         const { randomUUID } = await import("node:crypto");
         const path = `${userId}/${randomUUID()}.${extFromMime(mime, file.name)}`;
-        await saveObject("prescriptions", path, new Uint8Array(await file.arrayBuffer()));
+        await saveObject("prescriptions", path, bytes);
         return Response.json({ path, mime });
       },
     },

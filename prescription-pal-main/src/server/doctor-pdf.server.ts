@@ -5,7 +5,7 @@
  * horizontales sur lesquelles sont posées les médicaments, signature manuscrite
  * et cachet. Le QR et l'empreinte HMAC restent discrets mais vérifiables.
  */
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import {
   ageFromBirth,
   dateFr,
@@ -428,7 +428,7 @@ export async function generatePrescriptionPdf(input: PrescriptionPdfInput): Prom
         font: serifBold,
         color: COLORS.rule,
         opacity: 0.18,
-        rotate: -35,
+        rotate: degrees(-35),
       });
     }
   }

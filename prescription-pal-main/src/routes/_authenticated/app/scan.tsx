@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import {
   Camera,
   Upload,
+  FileText,
   RotateCcw,
   ScanLine,
   ShieldAlert,
@@ -108,10 +109,13 @@ function Scan() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
+  const pdfRef = useRef<HTMLInputElement>(null);
   /** Vrai tant que le sélecteur de fichiers du navigateur est ouvert. */
   const pickerOpen = useRef(false);
   const geo = useRef<{ lat: number; lng: number } | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  /** Nom du PDF sélectionné (les PDF n'ont pas d'aperçu image). */
+  const [pdfName, setPdfName] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>(0);
   const [running, setRunning] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -125,7 +129,7 @@ function Scan() {
   const [locPromptOpen, setLocPromptOpen] = useState(false);
   const [promptLoc, setPromptLoc] = useState<DeliveryLocation | null>(null);
   /** Capture (caméra ou fichier) en attente de la confirmation du lieu. */
-  const [pendingCapture, setPendingCapture] = useState<"camera" | "file" | null>(null);
+  const [pendingCapture, setPendingCapture] = useState<"camera" | "file" | "pdf" | null>(null);
   /** Étape 1 : domicile (livrée) ou retrait (par un livreur / soi-même). */
   const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">("delivery");
   /** Étape 2 : devis classés, sans rien créer. */
@@ -243,10 +247,10 @@ function Scan() {
    * veut être livré. Si le lieu est déjà connu (choisi dans cette session ou
    * mémorisé du dernier scan), on enchaîne directement.
    */
-  const startCapture = (kind: "camera" | "file") => {
+  const startCapture = (kind: "camera" | "file" | "pdf") => {
     if (deliveryLoc) {
       if (kind === "camera") void openCamera();
-      else openPicker(inputRef);
+      else openPicker(kind === "pdf" ? pdfRef : inputRef);
       return;
     }
     // Pré-remplit avec le lieu du dernier scan, s'il existe.
@@ -273,6 +277,7 @@ function Scan() {
     setPendingCapture(null);
     if (kind === "camera") void openCamera();
     else if (kind === "file") openPicker(inputRef);
+    else if (kind === "pdf") openPicker(pdfRef);
   };
 
   /** Lieu + mode sous forme d'entrée serveur (devis puis création). */
@@ -422,8 +427,10 @@ function Scan() {
   };
 
   const run = async (file: File) => {
+    const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setPreviewUrl(file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
+    setPreviewUrl(!isPdf && file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
+    setPdfName(isPdf ? file.name : null);
     setFailed(null);
     setReview(null);
     setCorrection(null);
@@ -559,6 +566,7 @@ function Scan() {
     setExtraction(null);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(null);
+    setPdfName(null);
   };
 
   /** Lieu retenu, résumé en une ligne (quartier ou position GPS + précision). */
@@ -609,7 +617,20 @@ function Scan() {
         ref={inputRef}
         id="scan-file-input"
         type="file"
-        accept="image/*,application/pdf"
+        accept="image/*"
+        className="pointer-events-none fixed left-0 top-0 h-px w-px overflow-hidden opacity-0"
+        onChange={(e) => {
+          pickerOpen.current = false;
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) void run(f);
+        }}
+      />
+      <input
+        ref={pdfRef}
+        id="scan-pdf-input"
+        type="file"
+        accept="application/pdf,.pdf"
         className="pointer-events-none fixed left-0 top-0 h-px w-px overflow-hidden opacity-0"
         onChange={(e) => {
           pickerOpen.current = false;
@@ -729,6 +750,14 @@ function Scan() {
                 <Upload className="h-5 w-5 text-emerald-200" />
                 {t("scan.fromGallery")}
               </button>
+              <button
+                type="button"
+                onClick={() => startCapture("pdf")}
+                className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full border border-emerald-200/25 bg-white/[0.05] px-5 text-[15px] font-bold text-white backdrop-blur-xl transition hover:border-emerald-200/50"
+              >
+                <FileText className="h-5 w-5 text-emerald-200" />
+                {t("scan.fromPdf")}
+              </button>
             </div>
             <div className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-200/20 bg-white/[0.05] p-4 backdrop-blur-xl">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-300/15">
@@ -769,6 +798,17 @@ function Scan() {
               alt={t("scan.previewAlt")}
               className="mx-auto mb-6 max-h-52 rounded-2xl border border-border object-contain"
             />
+          )}
+          {pdfName && (
+            <div className="mx-auto mb-6 flex max-w-sm items-center gap-3 rounded-2xl border border-border bg-muted/30 px-4 py-3 text-left">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                <FileText className="h-5 w-5 text-primary" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{pdfName}</p>
+                <p className="text-xs text-foreground/60">{t("scan.pdfSelected")}</p>
+              </div>
+            </div>
           )}
           <AutoFlowProgress steps={steps} />
 

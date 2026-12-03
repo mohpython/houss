@@ -280,11 +280,29 @@ export async function runPrescriptionVisionAi(
     },
   ];
   if (isPdf) {
-    userContent.push({
-      type: "file",
-      data: new Uint8Array(fileBytes),
-      mediaType: "application/pdf",
-      filename: "prescription.pdf",
+    // OpenRouter exige 0,50 $ de solde pour les PDF « fichier ». On rasterise
+    // donc le PDF localement : le modèle vision reçoit des images JPEG, comme
+    // pour un scan photo, et peut lire plusieurs pages dans le même appel.
+    let pages: Array<{ bytes: Uint8Array; mediaType: "image/jpeg"; width: number; height: number }>;
+    try {
+      const { renderPdfToImages } = await import("@/server/pdf-render.server");
+      pages = await renderPdfToImages(new Uint8Array(fileBytes));
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "PDF illisible";
+      throw new Error(
+        `Impossible de lire ce PDF : ${msg}. Réexportez-le en PDF standard ou envoyez une photo de l'ordonnance.`,
+      );
+    }
+    if (pages.length === 0) {
+      throw new Error("Ce PDF ne contient aucune page lisible. Envoyez une photo de l'ordonnance.");
+    }
+    pages.forEach((page, index) => {
+      userContent.push({
+        type: "file",
+        data: page.bytes,
+        mediaType: page.mediaType,
+        filename: `prescription-page-${index + 1}.jpg`,
+      });
     });
   } else {
     // Part « file » (et non « image ») : le type « image » est déprécié par

@@ -225,7 +225,7 @@
   },
   "scan": {
     "title": "Scan a prescription",
-    "subtitle": "Take a photo or upload your prescription. The AI will extract the medications.",
+    "subtitle": "Take a photo or upload your prescription (photo or PDF). The AI will extract the medications.",
     "preview": "Preview",
     "noFile": "No file selected",
     "camera": "Camera",
@@ -246,6 +246,8 @@
     "heroHighlight": "prescription",
     "takePhoto": "Take a photo",
     "fromGallery": "Choose from gallery",
+    "fromPdf": "Upload a PDF document",
+    "pdfSelected": "PDF selected — the AI will read every page",
     "tipTitle": "Tip for a good analysis",
     "tipBody": "Make sure the prescription is clear, complete and well lit."
   },
