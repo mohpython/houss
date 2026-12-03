@@ -132,6 +132,7 @@ export const listMyPrescriptions = createServerFn({ method: "GET" })
         prescription_date: true,
         status: true,
         ai_confidence: true,
+        source: true,
         created_at: true,
       },
       orderBy: { created_at: "desc" },
@@ -166,6 +167,9 @@ export const getPrescriptionDetail = createServerFn({ method: "POST" })
         status: true,
         prescription_date_raw: true,
         date_source: true,
+        source: true,
+        file_path: true,
+        file_mime: true,
       },
     });
     if (!rx) return { rx: null, items: [], isOwner: false };

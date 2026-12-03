@@ -113,8 +113,9 @@ function Home() {
     },
     {
       to: "/app/otc",
-      icon: "/icons3d/basket.png",
-      label: t("nav.otc"),
+      icon: "/icons3d/pill.png",
+      label: t("home.meds"),
+      sublabel: t("home.medsSub"),
     },
     {
       to: "/app/reservations",
@@ -264,6 +265,11 @@ function Home() {
                   <span className="line-clamp-2 text-[10.5px] font-semibold leading-tight text-emerald-50/90 md:text-xs">
                     {s.label}
                   </span>
+                  {"sublabel" in s && s.sublabel ? (
+                    <span className="line-clamp-1 text-[9px] leading-tight text-emerald-100/60 md:text-[10px]">
+                      {s.sublabel}
+                    </span>
+                  ) : null}
                 </Link>
               ))}
               {waHref ? (

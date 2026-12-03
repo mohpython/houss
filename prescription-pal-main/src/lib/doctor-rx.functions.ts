@@ -928,20 +928,20 @@ export const sendDoctorPrescription = createServerFn({ method: "POST" })
       return created;
     });
 
-    await prisma.notifications.create({
-      data: {
-        user_id: rx.patient_id,
-        type: "prescription",
-        title: "Nouvelle ordonnance reçue",
-        body: `${doctorName} vous a transmis une ordonnance électronique signée.`,
-        data: {
-          prescriptionId: patientRx.id,
-          doctorPrescriptionId: rx.id,
-          number: rx.number,
-          url: "/app/prescriptions",
-        },
+    const { notify } = await import("@/server/lifecycle.server");
+    await notify(
+      rx.patient_id,
+      "prescription",
+      {
+        prescription_id: patientRx.id,
+        prescriptionId: patientRx.id,
+        doctorPrescriptionId: rx.id,
+        number: rx.number,
+        url: `/app/prescriptions/${patientRx.id}`,
       },
-    });
+      "Nouvelle ordonnance reçue",
+      `${doctorName} vous a transmis une ordonnance électronique signée.`,
+    );
     await audit(rx.id, context.userId, "sent", {
       prescriptionId: patientRx.id,
       pdfSha256: pdf.sha256,
@@ -974,15 +974,19 @@ export const cancelDoctorPrescription = createServerFn({ method: "POST" })
     });
     await audit(rx.id, context.userId, "cancelled", { reason: data.reason ?? null });
     if (rx.prescription_id) {
-      await prisma.notifications.create({
-        data: {
-          user_id: rx.patient_id,
-          type: "prescription",
-          title: "Ordonnance annulée",
-          body: `L'ordonnance ${rx.number} a été annulée par le médecin. Contactez-le pour toute question.`,
-          data: { prescriptionId: rx.prescription_id, doctorPrescriptionId: rx.id },
+      const { notify } = await import("@/server/lifecycle.server");
+      await notify(
+        rx.patient_id,
+        "prescription",
+        {
+          prescription_id: rx.prescription_id,
+          prescriptionId: rx.prescription_id,
+          doctorPrescriptionId: rx.id,
+          url: `/app/prescriptions/${rx.prescription_id}`,
         },
-      });
+        "Ordonnance annulée",
+        `L'ordonnance ${rx.number} a été annulée par le médecin. Contactez-le pour toute question.`,
+      );
     }
     return { ok: true };
   });

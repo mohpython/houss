@@ -664,20 +664,20 @@ export async function rxSend(userId: string, id: string, request: Request) {
     });
     return created;
   });
-  await prisma.notifications.create({
-    data: {
-      user_id: rx.patient_id,
-      type: "prescription",
-      title: "Nouvelle ordonnance reçue",
-      body: `${doctorName} vous a transmis une ordonnance électronique signée.`,
-      data: {
-        prescriptionId: patientRx.id,
-        doctorPrescriptionId: rx.id,
-        number: rx.number,
-        url: "/app/prescriptions",
-      },
+  const { notify } = await import("@/server/lifecycle.server");
+  await notify(
+    rx.patient_id,
+    "prescription",
+    {
+      prescription_id: patientRx.id,
+      prescriptionId: patientRx.id,
+      doctorPrescriptionId: rx.id,
+      number: rx.number,
+      url: `/app/prescriptions/${patientRx.id}`,
     },
-  });
+    "Nouvelle ordonnance reçue",
+    `${doctorName} vous a transmis une ordonnance électronique signée.`,
+  );
   await audit(rx.id, userId, "sent", { prescriptionId: patientRx.id, pdfSha256: pdf.sha256 }, request);
   return { ok: true, prescriptionId: patientRx.id, number: rx.number };
 }

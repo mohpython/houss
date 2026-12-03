@@ -30,8 +30,11 @@ String? _targetOf(String? type, Map<String, dynamic> data) {
     if (id != null && id.isNotEmpty) return '/suivi/$id';
     return '/suivi';
   }
-  if (type == 'prescription_review') {
-    final rxId = data['prescription_id'] as String?;
+  if (type == 'prescription' || type == 'prescription_review') {
+    final rxId = (data['prescription_id'] ?? data['prescriptionId']) as String?;
+    if (type == 'prescription' && rxId != null && rxId.isNotEmpty) {
+      return '/prescriptions/$rxId';
+    }
     // « Ordonnance validée » (admin ou correction) : le message envoie vers le
     // choix du lieu de livraison, qui route ensuite vers la pharmacie.
     // « Nouvelle photo requise » : retour au scan. Refusée / autre : l'historique.
@@ -39,6 +42,7 @@ String? _targetOf(String? type, Map<String, dynamic> data) {
     if (data['decision'] == 'approved' && rxId != null && rxId.isNotEmpty) {
       return '/localisation/$rxId';
     }
+    if (rxId != null && rxId.isNotEmpty) return '/prescriptions/$rxId';
     return '/prescriptions';
   }
   if (type.startsWith('appointment')) return '/health';
@@ -50,8 +54,8 @@ String? _targetOf(String? type, Map<String, dynamic> data) {
   if (_reservationTypes.contains(type)) {
     return (Icons.local_shipping_outlined, AppColors.accentLight);
   }
-  if (type == 'prescription_review') {
-    return (Icons.description_outlined, AppColors.warning);
+  if (type == 'prescription' || type == 'prescription_review') {
+    return (Icons.description_outlined, type == 'prescription' ? AppColors.primaryLight : AppColors.warning);
   }
   if (type != null && type.startsWith('appointment')) {
     return (Icons.event_outlined, AppColors.success);

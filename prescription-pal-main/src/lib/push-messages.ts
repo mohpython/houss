@@ -152,6 +152,10 @@ export function pushLink(type: string, data: Record<string, unknown>): string {
   const rid = typeof data.reservation_id === "string" ? data.reservation_id : null;
   const pid = typeof data.pharmacy_id === "string" ? data.pharmacy_id : null;
   const aid = typeof data.appointment_id === "string" ? data.appointment_id : null;
+  const rxid =
+    (typeof data.prescription_id === "string" ? data.prescription_id : null) ||
+    (typeof data.prescriptionId === "string" ? data.prescriptionId : null);
+  if (type === "prescription" && rxid) return `/app/prescriptions/${rxid}`;
   if (aid) {
     if (data.for === "admin") return "/app/admin/practitioners";
     if (data.for === "practitioner") {

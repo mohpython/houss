@@ -11,16 +11,21 @@ function notifLink(n: Notification): string | null {
     reservation_id?: string;
     pharmacy_id?: string;
     prescription_id?: string;
+    prescriptionId?: string;
     decision?: string;
+    url?: string;
   };
+  const prescriptionId = d.prescription_id || d.prescriptionId || null;
 
   // Prescription validated by the admin → the patient picks a pharmacy.
-  if (n.type === "prescription_review" && d.prescription_id) {
+  if (n.type === "prescription_review" && prescriptionId) {
     return d.decision === "rejected"
-      ? `/app/prescriptions/${d.prescription_id}`
-      : `/app/prescriptions/${d.prescription_id}/pharmacies`;
+      ? `/app/prescriptions/${prescriptionId}`
+      : `/app/prescriptions/${prescriptionId}/pharmacies`;
   }
-  if (d.prescription_id && !d.reservation_id) return `/app/prescriptions/${d.prescription_id}`;
+  if (n.type === "prescription" && prescriptionId) return `/app/prescriptions/${prescriptionId}`;
+  if (prescriptionId && !d.reservation_id) return `/app/prescriptions/${prescriptionId}`;
+  if (typeof d.url === "string" && d.url.startsWith("/app/")) return d.url;
 
   const rid = d.reservation_id;
   if (!rid) return null;
