@@ -28,7 +28,7 @@ async function ownsPrescription(userId: string, prescriptionId: string) {
 /** Crée la ligne `prescriptions` après un téléversement (`uploadPrescriptionFile`). */
 export const createPrescriptionFromUpload = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         path: z.string().min(3).max(300),
@@ -74,7 +74,7 @@ export const createPrescriptionFromUpload = createServerFn({ method: "POST" })
  */
 export const setPrescriptionDate = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),
@@ -106,7 +106,7 @@ export const setPrescriptionDate = createServerFn({ method: "POST" })
 /** Le patient confirme avoir vérifié son ordonnance. */
 export const markPrescriptionVerified = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ prescriptionId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ prescriptionId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { prisma } = await import("@/server/db.server");
@@ -146,7 +146,7 @@ export const listMyPrescriptions = createServerFn({ method: "GET" })
  */
 export const getPrescriptionDetail = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ prescriptionId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ prescriptionId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { prisma } = await import("@/server/db.server");
@@ -212,7 +212,7 @@ const ItemPatch = z
 /** Modification d'une ligne par le patient propriétaire (sinon aucun effet). */
 export const updatePrescriptionItem = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ itemId: z.string().uuid(), patch: ItemPatch }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -256,7 +256,7 @@ export const updatePrescriptionItem = createServerFn({ method: "POST" })
 /** Suppression d'une ligne par le patient propriétaire (sinon aucun effet). */
 export const deletePrescriptionItem = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ itemId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ itemId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const res = await prisma.prescription_items.deleteMany({

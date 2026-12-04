@@ -181,7 +181,12 @@
     "newPassword": "New password",
     "resetSave": "Save password",
     "resetDone": "Password changed. You are signed in.",
-    "resetInvalid": "Invalid or expired link."
+    "resetInvalid": "Invalid or expired link.",
+    "verifyTitle": "Email verification",
+    "verifyDone": "Email address verified. Your account is now active.",
+    "verifyInvalid": "Invalid or expired verification link.",
+    "verifyMissing": "Verification link is missing.",
+    "verifyContinue": "Continue to my space"
   },
   "home": {
     "greeting": "Hello",

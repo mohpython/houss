@@ -106,6 +106,15 @@ export const Route = createFileRoute("/api/auth/google/callback")({
               user = { id };
             }
 
+            // Google a prouvé l'adresse : on peut rattacher une pharmacie /
+            // un praticien invité avec le même email.
+            if (profile.emailVerified) {
+              const { claimPendingProfiles } = await import("@/server/auth.server");
+              await claimPendingProfiles(user.id).catch((err) =>
+                console.error("[google-oauth] claim", err),
+              );
+            }
+
             const session = await createSession(user.id, requestMeta(request));
             accessToken = session.access_token;
             expiresAt = session.expires_at;

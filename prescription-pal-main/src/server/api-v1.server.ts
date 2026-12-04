@@ -25,6 +25,7 @@ import {
   normalizeEmail,
   requestMeta,
   revokeSessionToken,
+  sendEmailVerificationEmail,
   sha256,
   toAuthUser,
   verifyPassword,
@@ -160,6 +161,10 @@ async function register(ctx: Ctx) {
     password: data.password,
     fullName: data.full_name,
     emailVerified: false,
+  });
+  // L'échec d'envoi ne doit pas empêcher l'inscription.
+  await sendEmailVerificationEmail(userId, data.email).catch((err) => {
+    console.error("[api-register] envoi du lien de vérification", err);
   });
   if (data.phone) {
     await basePrisma.profiles.update({ where: { id: userId }, data: { phone: data.phone } });
@@ -443,6 +448,9 @@ async function loginGoogle(ctx: Ctx) {
         data: { google_sub: profile.sub, email_verified_at: existing.email_verified_at ?? new Date() },
       });
     }
+    // Google a prouvé l'adresse : rattache une pharmacie / un praticien invité.
+    const { claimPendingProfiles } = await import("./auth.server");
+    await claimPendingProfiles(existing.id).catch((err) => console.error("[api-google] claim", err));
     return sessionResponse(existing.id, ctx.request);
   }
 
@@ -644,6 +652,8 @@ async function flagPrescriptionReview(ctx: Ctx) {
 /** Téléversement d'une photo + création de l'ordonnance + extraction IA. */
 async function uploadPrescription(ctx: Ctx) {
   const userId = requireUser(ctx);
+  // Upload + extraction IA : limite par compte pour maîtriser les coûts.
+  rateLimit(`ai-rx-upload:${userId}`, 20, 3600_000);
   let form: FormData;
   try {
     form = await ctx.request.formData();

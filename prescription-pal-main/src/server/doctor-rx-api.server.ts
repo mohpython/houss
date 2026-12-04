@@ -114,9 +114,13 @@ async function loadDoctor(userId: string): Promise<DoctorRow | null> {
   })) as DoctorRow | null;
   if (byUser) return byUser;
 
-  const user = await prisma.users.findUnique({ where: { id: userId }, select: { email: true } });
-  const email = (user?.email ?? "").trim().toLowerCase();
-  if (!email) return null;
+  const user = await prisma.users.findUnique({
+    where: { id: userId },
+    select: { email: true, email_verified_at: true },
+  });
+  // Le rattachement par email n'est autorisé qu'une fois l'adresse prouvée.
+  if (!user?.email || !user.email_verified_at) return null;
+  const email = user.email.trim().toLowerCase();
   const invited = (await prisma.practitioners.findFirst({
     where: { user_id: null, claim_email: { equals: email, mode: "insensitive" } },
     select: PRACTITIONER_SELECT,

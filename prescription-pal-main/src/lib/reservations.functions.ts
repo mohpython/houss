@@ -44,7 +44,7 @@ export const listMyReservations = createServerFn({ method: "GET" })
 /** Détail d'une commande (null si introuvable ou non autorisée). */
 export const getReservationDetail = createServerFn({ method: "GET" })
   .middleware([requireAuth])
-  .inputValidator(idInput)
+  .validator(idInput)
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const { reservationAccess } = await import("@/server/authz.server");
@@ -103,7 +103,7 @@ export const getReservationDetail = createServerFn({ method: "GET" })
 /** Données de l'écran de paiement (null si introuvable ou non autorisée). */
 export const getReservationCheckout = createServerFn({ method: "GET" })
   .middleware([requireAuth])
-  .inputValidator(idInput)
+  .validator(idInput)
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const { reservationAccess } = await import("@/server/authz.server");
@@ -175,7 +175,7 @@ export const getReservationCheckout = createServerFn({ method: "GET" })
 /** Données de l'écran de suivi (null si introuvable ou non autorisée). */
 export const getReservationTracking = createServerFn({ method: "GET" })
   .middleware([requireAuth])
-  .inputValidator(idInput)
+  .validator(idInput)
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const { reservationAccess } = await import("@/server/authz.server");

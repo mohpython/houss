@@ -120,6 +120,10 @@ export async function toAuthUser(userId: string): Promise<AuthUser | null> {
 /**
  * Crée un compte + profil + rôle patient, puis rattache une pharmacie ou un
  * praticien dont `claim_email` correspond (port de `handle_new_user`).
+ *
+ * Le rattachement n'a lieu que si l'adresse email est vérifiée : sinon
+ * n'importe qui pourrait s'inscrire avec l'email d'une pharmacie invitée et
+ * en prendre le contrôle. Voir `claimPendingProfiles`.
  */
 export async function createAccount(input: {
   email?: string | null;
@@ -153,37 +157,8 @@ export async function createAccount(input: {
     });
     await tx.user_roles.create({ data: { user_id: user.id, role: "patient" } });
 
-    if (email) {
-      const pharmacy = await tx.pharmacies.findFirst({
-        where: { owner_user_id: null, claim_email: { equals: email, mode: "insensitive" } },
-        orderBy: { created_at: "asc" },
-        select: { id: true },
-      });
-      if (pharmacy) {
-        await tx.pharmacies.update({
-          where: { id: pharmacy.id },
-          data: { owner_user_id: user.id, claim_email: null },
-        });
-        await tx.pharmacy_staff.upsert({
-          where: { user_id: user.id },
-          create: { pharmacy_id: pharmacy.id, user_id: user.id },
-          update: {},
-        });
-        await addRoleTx(tx, user.id, "pharmacy_staff");
-      } else {
-        const prac = await tx.practitioners.findFirst({
-          where: { user_id: null, claim_email: { equals: email, mode: "insensitive" } },
-          orderBy: { created_at: "asc" },
-          select: { id: true, type: true },
-        });
-        if (prac) {
-          await tx.practitioners.update({
-            where: { id: prac.id },
-            data: { user_id: user.id, claim_email: null },
-          });
-          await addRoleTx(tx, user.id, prac.type === "doctor" ? "doctor" : "nurse");
-        }
-      }
+    if (email && input.emailVerified) {
+      await claimPendingProfilesTx(tx, user.id, email);
     }
     return user.id;
   });
@@ -210,6 +185,120 @@ export async function createAccount(input: {
 }
 
 type Tx = Parameters<Parameters<typeof basePrisma.$transaction>[0]>[0];
+
+export type ClaimResult = { pharmacy_id: string | null; practitioner_id: string | null };
+
+/**
+ * Rattache à `userId` la première pharmacie puis, à défaut, le premier
+ * praticien dont `claim_email` correspond à `email`. À n'appeler que lorsque
+ * l'adresse est prouvée (email vérifié / rôle admin).
+ */
+async function claimPendingProfilesTx(tx: Tx, userId: string, email: string): Promise<ClaimResult> {
+  const normalized = normalizeEmail(email);
+  const pharmacy = await tx.pharmacies.findFirst({
+    where: { owner_user_id: null, claim_email: { equals: normalized, mode: "insensitive" } },
+    orderBy: { created_at: "asc" },
+    select: { id: true },
+  });
+  if (pharmacy) {
+    await tx.pharmacies.update({
+      where: { id: pharmacy.id },
+      data: { owner_user_id: userId, claim_email: null },
+    });
+    await tx.pharmacy_staff.upsert({
+      where: { user_id: userId },
+      create: { pharmacy_id: pharmacy.id, user_id: userId },
+      update: {},
+    });
+    await addRoleTx(tx, userId, "pharmacy_staff");
+    return { pharmacy_id: pharmacy.id, practitioner_id: null };
+  }
+
+  const prac = await tx.practitioners.findFirst({
+    where: { user_id: null, claim_email: { equals: normalized, mode: "insensitive" } },
+    orderBy: { created_at: "asc" },
+    select: { id: true, type: true },
+  });
+  if (prac) {
+    await tx.practitioners.update({
+      where: { id: prac.id },
+      data: { user_id: userId, claim_email: null },
+    });
+    await addRoleTx(tx, userId, prac.type === "doctor" ? "doctor" : "nurse");
+    return { pharmacy_id: null, practitioner_id: prac.id };
+  }
+
+  return { pharmacy_id: null, practitioner_id: null };
+}
+
+/**
+ * Rattache une pharmacie / un praticien pré-enregistré au compte, uniquement
+ * si son email a été vérifié. Utilisé après validation du lien de vérification
+ * et lors d'un rattachement paresseux (praticien).
+ */
+export async function claimPendingProfiles(userId: string): Promise<ClaimResult> {
+  const user = await basePrisma.users.findUnique({
+    where: { id: userId },
+    select: { email: true, email_verified_at: true },
+  });
+  if (!user?.email || !user.email_verified_at) {
+    return { pharmacy_id: null, practitioner_id: null };
+  }
+  return basePrisma.$transaction((tx) => claimPendingProfilesTx(tx, userId, user.email!));
+}
+
+/** Émet un jeton de vérification d'email valable 24 h (stocké haché). */
+export async function issueEmailVerification(userId: string, email: string): Promise<string> {
+  const token = randomToken(32);
+  await basePrisma.auth_tokens.create({
+    data: {
+      user_id: userId,
+      kind: "email_verify",
+      target: normalizeEmail(email),
+      token_hash: sha256(token),
+      expires_at: new Date(Date.now() + 24 * 60 * 60_000),
+    },
+  });
+  return token;
+}
+
+/** Envoie (ou journalise si SMTP absent) le lien de vérification d'email. */
+export async function sendEmailVerificationEmail(userId: string, email: string): Promise<void> {
+  const { sendMail } = await import("./messaging.server");
+  const token = await issueEmailVerification(userId, email);
+  const link = `${env.appUrl}/verify-email?token=${encodeURIComponent(token)}`;
+  await sendMail(
+    email,
+    "Vérifiez votre adresse email — SAHA Santé",
+    `Bonjour,\n\nPour activer votre compte SAHA Santé, ouvrez ce lien (valable 24 heures) :\n${link}\n\nSi vous n'êtes pas à l'origine de cette inscription, ignorez ce message.\n\nSAHA Santé`,
+    `<p>Bonjour,</p><p>Pour activer votre compte SAHA Santé, cliquez sur ce lien (valable 24 heures) :</p><p><a href="${link}">Vérifier mon adresse email</a></p><p>Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message.</p><p>SAHA Santé</p>`,
+  );
+}
+
+/**
+ * Consomme un jeton de vérification, marque l'email comme vérifié puis tente
+ * de rattacher la pharmacie / le praticien invité. `null` si le lien est
+ * invalide ou expiré.
+ */
+export async function consumeEmailVerification(
+  token: string,
+): Promise<{ userId: string; claim: ClaimResult } | null> {
+  const row = await basePrisma.auth_tokens.findFirst({
+    where: { kind: "email_verify", token_hash: sha256(token), consumed_at: null },
+    select: { id: true, user_id: true, expires_at: true },
+  });
+  if (!row || !row.user_id || row.expires_at.getTime() < Date.now()) return null;
+  await basePrisma.auth_tokens.update({
+    where: { id: row.id },
+    data: { consumed_at: new Date() },
+  });
+  await basePrisma.users.update({
+    where: { id: row.user_id },
+    data: { email_verified_at: new Date() },
+  });
+  const claim = await claimPendingProfiles(row.user_id);
+  return { userId: row.user_id, claim };
+}
 
 async function addRoleTx(tx: Tx, userId: string, role: app_role) {
   await tx.user_roles.upsert({

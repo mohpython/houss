@@ -8,7 +8,7 @@ import { requireAuth } from "@/integrations/auth/middleware";
  */
 export const declareMobileMoneyPayment = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         reservationId: z.string().uuid(),
@@ -70,7 +70,7 @@ export const declareMobileMoneyPayment = createServerFn({ method: "POST" })
  */
 export const confirmPaymentReceived = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ reservationId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ reservationId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { prisma } = await import("@/server/db.server");
@@ -120,7 +120,7 @@ export const confirmPaymentReceived = createServerFn({ method: "POST" })
  */
 export const startOrangePayment = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ reservationId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -210,7 +210,7 @@ export const startOrangePayment = createServerFn({ method: "POST" })
  */
 export const getOrangePaymentStatus = createServerFn({ method: "GET" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         reservationId: z.string().uuid(),

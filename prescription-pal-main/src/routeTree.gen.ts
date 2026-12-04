@@ -9,109 +9,84 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as MedecinRouteImport } from './routes/medecin'
-import { Route as FeedbackRouteImport } from './routes/feedback'
-import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as MedecinIndexRouteImport } from './routes/medecin/index'
-import { Route as MedecinConnexionRouteImport } from './routes/medecin/connexion'
-import { Route as MedecinAppRouteImport } from './routes/medecin/app'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
+import { Route as FeedbackRouteImport } from './routes/feedback'
+import { Route as MedecinRouteImport } from './routes/medecin'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as ApiRealtimeRouteImport } from './routes/api/realtime'
-import { Route as MedecinAppIndexRouteImport } from './routes/medecin/app/index'
+import { Route as MedecinIndexRouteImport } from './routes/medecin/index'
+import { Route as MedecinAppRouteImport } from './routes/medecin/app'
+import { Route as MedecinConnexionRouteImport } from './routes/medecin/connexion'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app/index'
-import { Route as MedecinVerifierTokenRouteImport } from './routes/medecin/verifier/$token'
-import { Route as MedecinAppParametresRouteImport } from './routes/medecin/app/parametres'
-import { Route as MedecinAppModelesRouteImport } from './routes/medecin/app/modeles'
-import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
-import { Route as ApiTtsBambaraRouteImport } from './routes/api/tts/bambara'
-import { Route as ApiStorageUploadRouteImport } from './routes/api/storage/upload'
-import { Route as ApiStorageSplatRouteImport } from './routes/api/storage/$'
-import { Route as AuthenticatedAppScanRouteImport } from './routes/_authenticated/app/scan'
-import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/app/profile'
 import { Route as AuthenticatedAppOtcRouteImport } from './routes/_authenticated/app/otc'
-import { Route as MedecinAppPatientsIndexRouteImport } from './routes/medecin/app/patients/index'
-import { Route as MedecinAppOrdonnancesIndexRouteImport } from './routes/medecin/app/ordonnances/index'
-import { Route as ApiAuthGoogleIndexRouteImport } from './routes/api/auth/google/index'
-import { Route as AuthenticatedAppReservationsIndexRouteImport } from './routes/_authenticated/app/reservations/index'
-import { Route as AuthenticatedAppPrescriptionsIndexRouteImport } from './routes/_authenticated/app/prescriptions/index'
-import { Route as AuthenticatedAppPraticienIndexRouteImport } from './routes/_authenticated/app/praticien/index'
-import { Route as AuthenticatedAppPharmacyIndexRouteImport } from './routes/_authenticated/app/pharmacy/index'
-import { Route as AuthenticatedAppPharmaciesIndexRouteImport } from './routes/_authenticated/app/pharmacies/index'
-import { Route as AuthenticatedAppHealthIndexRouteImport } from './routes/_authenticated/app/health/index'
-import { Route as AuthenticatedAppCourierIndexRouteImport } from './routes/_authenticated/app/courier/index'
-import { Route as AuthenticatedAppAppointmentsIndexRouteImport } from './routes/_authenticated/app/appointments/index'
+import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/app/profile'
+import { Route as AuthenticatedAppScanRouteImport } from './routes/_authenticated/app/scan'
+import { Route as ApiStorageSplatRouteImport } from './routes/api/storage/$'
+import { Route as ApiStorageUploadRouteImport } from './routes/api/storage/upload'
+import { Route as ApiTtsBambaraRouteImport } from './routes/api/tts/bambara'
+import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
+import { Route as MedecinAppIndexRouteImport } from './routes/medecin/app/index'
+import { Route as MedecinAppModelesRouteImport } from './routes/medecin/app/modeles'
+import { Route as MedecinAppParametresRouteImport } from './routes/medecin/app/parametres'
+import { Route as MedecinVerifierTokenRouteImport } from './routes/medecin/verifier/$token'
 import { Route as AuthenticatedAppAdminIndexRouteImport } from './routes/_authenticated/app/admin/index'
-import { Route as MedecinAppOrdonnancesNouvelleRouteImport } from './routes/medecin/app/ordonnances/nouvelle'
-import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
-import { Route as ApiAuthGoogleCallbackRouteImport } from './routes/api/auth/google/callback'
-import { Route as AuthenticatedAppPharmacyOnboardingRouteImport } from './routes/_authenticated/app/pharmacy/onboarding'
-import { Route as AuthenticatedAppCourierOnboardingRouteImport } from './routes/_authenticated/app/courier/onboarding'
-import { Route as AuthenticatedAppAdminWhatsappRouteImport } from './routes/_authenticated/app/admin/whatsapp'
-import { Route as AuthenticatedAppAdminReviewsRouteImport } from './routes/_authenticated/app/admin/reviews'
-import { Route as AuthenticatedAppAdminPractitionersRouteImport } from './routes/_authenticated/app/admin/practitioners'
-import { Route as AuthenticatedAppAdminPharmaciesRouteImport } from './routes/_authenticated/app/admin/pharmacies'
-import { Route as AuthenticatedAppAdminPatientsRouteImport } from './routes/_authenticated/app/admin/patients'
-import { Route as AuthenticatedAppAdminNeighborhoodsRouteImport } from './routes/_authenticated/app/admin/neighborhoods'
-import { Route as AuthenticatedAppAdminLogsRouteImport } from './routes/_authenticated/app/admin/logs'
-import { Route as AuthenticatedAppAdminInventoryRouteImport } from './routes/_authenticated/app/admin/inventory'
-import { Route as AuthenticatedAppAdminFeedbackRouteImport } from './routes/_authenticated/app/admin/feedback'
-import { Route as AuthenticatedAppAdminCouriersRouteImport } from './routes/_authenticated/app/admin/couriers'
-import { Route as AuthenticatedAppAdminCommissionsRouteImport } from './routes/_authenticated/app/admin/commissions'
 import { Route as AuthenticatedAppAdminAppointmentsRouteImport } from './routes/_authenticated/app/admin/appointments'
-import { Route as MedecinAppOrdonnancesIdIndexRouteImport } from './routes/medecin/app/ordonnances/$id/index'
-import { Route as AuthenticatedAppReservationsIdIndexRouteImport } from './routes/_authenticated/app/reservations/$id/index'
-import { Route as AuthenticatedAppPrescriptionsIdIndexRouteImport } from './routes/_authenticated/app/prescriptions/$id/index'
-import { Route as MedecinAppOrdonnancesIdModifierRouteImport } from './routes/medecin/app/ordonnances/$id/modifier'
-import { Route as ApiPublicPaymentsOrangeNotifyRouteImport } from './routes/api/public/payments/orange/notify'
-import { Route as AuthenticatedAppReservationsIdTrackRouteImport } from './routes/_authenticated/app/reservations/$id/track'
-import { Route as AuthenticatedAppReservationsIdCheckoutRouteImport } from './routes/_authenticated/app/reservations/$id/checkout'
-import { Route as AuthenticatedAppPrescriptionsIdPharmaciesRouteImport } from './routes/_authenticated/app/prescriptions/$id/pharmacies'
-import { Route as AuthenticatedAppPraticienRdvIdRouteImport } from './routes/_authenticated/app/praticien/rdv/$id'
-import { Route as AuthenticatedAppPharmacyPharmacyIdReservationsRouteImport } from './routes/_authenticated/app/pharmacy/$pharmacyId/reservations'
-import { Route as AuthenticatedAppPharmacyPharmacyIdInventoryRouteImport } from './routes/_authenticated/app/pharmacy/$pharmacyId/inventory'
-import { Route as AuthenticatedAppPharmacyPharmacyIdCommissionsRouteImport } from './routes/_authenticated/app/pharmacy/$pharmacyId/commissions'
-import { Route as AuthenticatedAppPaymentsOrangeReturnRouteImport } from './routes/_authenticated/app/payments/orange/return'
+import { Route as AuthenticatedAppAdminCommissionsRouteImport } from './routes/_authenticated/app/admin/commissions'
+import { Route as AuthenticatedAppAdminCouriersRouteImport } from './routes/_authenticated/app/admin/couriers'
+import { Route as AuthenticatedAppAdminFeedbackRouteImport } from './routes/_authenticated/app/admin/feedback'
+import { Route as AuthenticatedAppAdminInventoryRouteImport } from './routes/_authenticated/app/admin/inventory'
+import { Route as AuthenticatedAppAdminLogsRouteImport } from './routes/_authenticated/app/admin/logs'
+import { Route as AuthenticatedAppAdminNeighborhoodsRouteImport } from './routes/_authenticated/app/admin/neighborhoods'
+import { Route as AuthenticatedAppAdminPatientsRouteImport } from './routes/_authenticated/app/admin/patients'
+import { Route as AuthenticatedAppAdminPharmaciesRouteImport } from './routes/_authenticated/app/admin/pharmacies'
+import { Route as AuthenticatedAppAdminPractitionersRouteImport } from './routes/_authenticated/app/admin/practitioners'
+import { Route as AuthenticatedAppAdminReviewsRouteImport } from './routes/_authenticated/app/admin/reviews'
+import { Route as AuthenticatedAppAdminWhatsappRouteImport } from './routes/_authenticated/app/admin/whatsapp'
+import { Route as AuthenticatedAppAppointmentsIndexRouteImport } from './routes/_authenticated/app/appointments/index'
+import { Route as AuthenticatedAppCourierIndexRouteImport } from './routes/_authenticated/app/courier/index'
+import { Route as AuthenticatedAppCourierOnboardingRouteImport } from './routes/_authenticated/app/courier/onboarding'
+import { Route as AuthenticatedAppHealthIndexRouteImport } from './routes/_authenticated/app/health/index'
+import { Route as AuthenticatedAppPharmaciesIndexRouteImport } from './routes/_authenticated/app/pharmacies/index'
+import { Route as AuthenticatedAppPharmacyIndexRouteImport } from './routes/_authenticated/app/pharmacy/index'
+import { Route as AuthenticatedAppPharmacyOnboardingRouteImport } from './routes/_authenticated/app/pharmacy/onboarding'
+import { Route as AuthenticatedAppPraticienIndexRouteImport } from './routes/_authenticated/app/praticien/index'
+import { Route as AuthenticatedAppPrescriptionsIndexRouteImport } from './routes/_authenticated/app/prescriptions/index'
+import { Route as AuthenticatedAppReservationsIndexRouteImport } from './routes/_authenticated/app/reservations/index'
+import { Route as ApiAuthGoogleIndexRouteImport } from './routes/api/auth/google/index'
+import { Route as ApiAuthGoogleCallbackRouteImport } from './routes/api/auth/google/callback'
+import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
+import { Route as MedecinAppOrdonnancesIndexRouteImport } from './routes/medecin/app/ordonnances/index'
+import { Route as MedecinAppOrdonnancesNouvelleRouteImport } from './routes/medecin/app/ordonnances/nouvelle'
+import { Route as MedecinAppPatientsIndexRouteImport } from './routes/medecin/app/patients/index'
 import { Route as AuthenticatedAppCourierDeliveriesIdRouteImport } from './routes/_authenticated/app/courier/deliveries/$id'
+import { Route as AuthenticatedAppPaymentsOrangeReturnRouteImport } from './routes/_authenticated/app/payments/orange/return'
+import { Route as AuthenticatedAppPharmacyPharmacyIdCommissionsRouteImport } from './routes/_authenticated/app/pharmacy/$pharmacyId/commissions'
+import { Route as AuthenticatedAppPharmacyPharmacyIdInventoryRouteImport } from './routes/_authenticated/app/pharmacy/$pharmacyId/inventory'
+import { Route as AuthenticatedAppPharmacyPharmacyIdReservationsRouteImport } from './routes/_authenticated/app/pharmacy/$pharmacyId/reservations'
+import { Route as AuthenticatedAppPraticienRdvIdRouteImport } from './routes/_authenticated/app/praticien/rdv/$id'
+import { Route as AuthenticatedAppPrescriptionsIdIndexRouteImport } from './routes/_authenticated/app/prescriptions/$id/index'
+import { Route as AuthenticatedAppPrescriptionsIdPharmaciesRouteImport } from './routes/_authenticated/app/prescriptions/$id/pharmacies'
+import { Route as AuthenticatedAppReservationsIdIndexRouteImport } from './routes/_authenticated/app/reservations/$id/index'
+import { Route as AuthenticatedAppReservationsIdCheckoutRouteImport } from './routes/_authenticated/app/reservations/$id/checkout'
+import { Route as AuthenticatedAppReservationsIdTrackRouteImport } from './routes/_authenticated/app/reservations/$id/track'
+import { Route as ApiPublicPaymentsOrangeNotifyRouteImport } from './routes/api/public/payments/orange/notify'
+import { Route as MedecinAppOrdonnancesIdIndexRouteImport } from './routes/medecin/app/ordonnances/$id/index'
+import { Route as MedecinAppOrdonnancesIdModifierRouteImport } from './routes/medecin/app/ordonnances/$id/modifier'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MedecinRoute = MedecinRouteImport.update({
-  id: '/medecin',
-  path: '/medecin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeedbackRoute = FeedbackRouteImport.update({
-  id: '/feedback',
-  path: '/feedback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthCallbackRoute = AuthCallbackRouteImport.update({
-  id: '/auth-callback',
-  path: '/auth-callback',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -119,13 +94,49 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/auth-callback',
+  path: '/auth-callback',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const FeedbackRoute = FeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedecinRoute = MedecinRouteImport.update({
+  id: '/medecin',
+  path: '/medecin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRealtimeRoute = ApiRealtimeRouteImport.update({
+  id: '/api/realtime',
+  path: '/api/realtime',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MedecinIndexRoute = MedecinIndexRouteImport.update({
@@ -133,74 +144,19 @@ const MedecinIndexRoute = MedecinIndexRouteImport.update({
   path: '/',
   getParentRoute: () => MedecinRoute,
 } as any)
-const MedecinConnexionRoute = MedecinConnexionRouteImport.update({
-  id: '/connexion',
-  path: '/connexion',
-  getParentRoute: () => MedecinRoute,
-} as any)
 const MedecinAppRoute = MedecinAppRouteImport.update({
   id: '/app',
   path: '/app',
   getParentRoute: () => MedecinRoute,
 } as any)
-const ApiRealtimeRoute = ApiRealtimeRouteImport.update({
-  id: '/api/realtime',
-  path: '/api/realtime',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MedecinAppIndexRoute = MedecinAppIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => MedecinAppRoute,
+const MedecinConnexionRoute = MedecinConnexionRouteImport.update({
+  id: '/connexion',
+  path: '/connexion',
+  getParentRoute: () => MedecinRoute,
 } as any)
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   id: '/app/',
   path: '/app/',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const MedecinVerifierTokenRoute = MedecinVerifierTokenRouteImport.update({
-  id: '/verifier/$token',
-  path: '/verifier/$token',
-  getParentRoute: () => MedecinRoute,
-} as any)
-const MedecinAppParametresRoute = MedecinAppParametresRouteImport.update({
-  id: '/parametres',
-  path: '/parametres',
-  getParentRoute: () => MedecinAppRoute,
-} as any)
-const MedecinAppModelesRoute = MedecinAppModelesRouteImport.update({
-  id: '/modeles',
-  path: '/modeles',
-  getParentRoute: () => MedecinAppRoute,
-} as any)
-const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
-  id: '/api/v1/$',
-  path: '/api/v1/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiTtsBambaraRoute = ApiTtsBambaraRouteImport.update({
-  id: '/api/tts/bambara',
-  path: '/api/tts/bambara',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStorageUploadRoute = ApiStorageUploadRouteImport.update({
-  id: '/api/storage/upload',
-  path: '/api/storage/upload',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiStorageSplatRoute = ApiStorageSplatRouteImport.update({
-  id: '/api/storage/$',
-  path: '/api/storage/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedAppScanRoute = AuthenticatedAppScanRouteImport.update({
-  id: '/app/scan',
-  path: '/app/scan',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
-  id: '/app/profile',
-  path: '/app/profile',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedAppOtcRoute = AuthenticatedAppOtcRouteImport.update({
@@ -208,169 +164,60 @@ const AuthenticatedAppOtcRoute = AuthenticatedAppOtcRouteImport.update({
   path: '/app/otc',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const MedecinAppPatientsIndexRoute = MedecinAppPatientsIndexRouteImport.update({
-  id: '/patients/',
-  path: '/patients/',
-  getParentRoute: () => MedecinAppRoute,
+const AuthenticatedAppProfileRoute = AuthenticatedAppProfileRouteImport.update({
+  id: '/app/profile',
+  path: '/app/profile',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
-const MedecinAppOrdonnancesIndexRoute =
-  MedecinAppOrdonnancesIndexRouteImport.update({
-    id: '/ordonnances/',
-    path: '/ordonnances/',
-    getParentRoute: () => MedecinAppRoute,
-  } as any)
-const ApiAuthGoogleIndexRoute = ApiAuthGoogleIndexRouteImport.update({
-  id: '/api/auth/google/',
-  path: '/api/auth/google/',
+const AuthenticatedAppScanRoute = AuthenticatedAppScanRouteImport.update({
+  id: '/app/scan',
+  path: '/app/scan',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const ApiStorageSplatRoute = ApiStorageSplatRouteImport.update({
+  id: '/api/storage/$',
+  path: '/api/storage/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAppReservationsIndexRoute =
-  AuthenticatedAppReservationsIndexRouteImport.update({
-    id: '/app/reservations/',
-    path: '/app/reservations/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppPrescriptionsIndexRoute =
-  AuthenticatedAppPrescriptionsIndexRouteImport.update({
-    id: '/app/prescriptions/',
-    path: '/app/prescriptions/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppPraticienIndexRoute =
-  AuthenticatedAppPraticienIndexRouteImport.update({
-    id: '/app/praticien/',
-    path: '/app/praticien/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppPharmacyIndexRoute =
-  AuthenticatedAppPharmacyIndexRouteImport.update({
-    id: '/app/pharmacy/',
-    path: '/app/pharmacy/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppPharmaciesIndexRoute =
-  AuthenticatedAppPharmaciesIndexRouteImport.update({
-    id: '/app/pharmacies/',
-    path: '/app/pharmacies/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppHealthIndexRoute =
-  AuthenticatedAppHealthIndexRouteImport.update({
-    id: '/app/health/',
-    path: '/app/health/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppCourierIndexRoute =
-  AuthenticatedAppCourierIndexRouteImport.update({
-    id: '/app/courier/',
-    path: '/app/courier/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAppointmentsIndexRoute =
-  AuthenticatedAppAppointmentsIndexRouteImport.update({
-    id: '/app/appointments/',
-    path: '/app/appointments/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
+const ApiStorageUploadRoute = ApiStorageUploadRouteImport.update({
+  id: '/api/storage/upload',
+  path: '/api/storage/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTtsBambaraRoute = ApiTtsBambaraRouteImport.update({
+  id: '/api/tts/bambara',
+  path: '/api/tts/bambara',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
+  id: '/api/v1/$',
+  path: '/api/v1/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedecinAppIndexRoute = MedecinAppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MedecinAppRoute,
+} as any)
+const MedecinAppModelesRoute = MedecinAppModelesRouteImport.update({
+  id: '/modeles',
+  path: '/modeles',
+  getParentRoute: () => MedecinAppRoute,
+} as any)
+const MedecinAppParametresRoute = MedecinAppParametresRouteImport.update({
+  id: '/parametres',
+  path: '/parametres',
+  getParentRoute: () => MedecinAppRoute,
+} as any)
+const MedecinVerifierTokenRoute = MedecinVerifierTokenRouteImport.update({
+  id: '/verifier/$token',
+  path: '/verifier/$token',
+  getParentRoute: () => MedecinRoute,
+} as any)
 const AuthenticatedAppAdminIndexRoute =
   AuthenticatedAppAdminIndexRouteImport.update({
     id: '/app/admin/',
     path: '/app/admin/',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const MedecinAppOrdonnancesNouvelleRoute =
-  MedecinAppOrdonnancesNouvelleRouteImport.update({
-    id: '/ordonnances/nouvelle',
-    path: '/ordonnances/nouvelle',
-    getParentRoute: () => MedecinAppRoute,
-  } as any)
-const ApiPublicWhatsappWebhookRoute =
-  ApiPublicWhatsappWebhookRouteImport.update({
-    id: '/api/public/whatsapp/webhook',
-    path: '/api/public/whatsapp/webhook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiAuthGoogleCallbackRoute = ApiAuthGoogleCallbackRouteImport.update({
-  id: '/api/auth/google/callback',
-  path: '/api/auth/google/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedAppPharmacyOnboardingRoute =
-  AuthenticatedAppPharmacyOnboardingRouteImport.update({
-    id: '/app/pharmacy/onboarding',
-    path: '/app/pharmacy/onboarding',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppCourierOnboardingRoute =
-  AuthenticatedAppCourierOnboardingRouteImport.update({
-    id: '/app/courier/onboarding',
-    path: '/app/courier/onboarding',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminWhatsappRoute =
-  AuthenticatedAppAdminWhatsappRouteImport.update({
-    id: '/app/admin/whatsapp',
-    path: '/app/admin/whatsapp',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminReviewsRoute =
-  AuthenticatedAppAdminReviewsRouteImport.update({
-    id: '/app/admin/reviews',
-    path: '/app/admin/reviews',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminPractitionersRoute =
-  AuthenticatedAppAdminPractitionersRouteImport.update({
-    id: '/app/admin/practitioners',
-    path: '/app/admin/practitioners',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminPharmaciesRoute =
-  AuthenticatedAppAdminPharmaciesRouteImport.update({
-    id: '/app/admin/pharmacies',
-    path: '/app/admin/pharmacies',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminPatientsRoute =
-  AuthenticatedAppAdminPatientsRouteImport.update({
-    id: '/app/admin/patients',
-    path: '/app/admin/patients',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminNeighborhoodsRoute =
-  AuthenticatedAppAdminNeighborhoodsRouteImport.update({
-    id: '/app/admin/neighborhoods',
-    path: '/app/admin/neighborhoods',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminLogsRoute =
-  AuthenticatedAppAdminLogsRouteImport.update({
-    id: '/app/admin/logs',
-    path: '/app/admin/logs',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminInventoryRoute =
-  AuthenticatedAppAdminInventoryRouteImport.update({
-    id: '/app/admin/inventory',
-    path: '/app/admin/inventory',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminFeedbackRoute =
-  AuthenticatedAppAdminFeedbackRouteImport.update({
-    id: '/app/admin/feedback',
-    path: '/app/admin/feedback',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminCouriersRoute =
-  AuthenticatedAppAdminCouriersRouteImport.update({
-    id: '/app/admin/couriers',
-    path: '/app/admin/couriers',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppAdminCommissionsRoute =
-  AuthenticatedAppAdminCommissionsRouteImport.update({
-    id: '/app/admin/commissions',
-    path: '/app/admin/commissions',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedAppAdminAppointmentsRoute =
@@ -379,76 +226,169 @@ const AuthenticatedAppAdminAppointmentsRoute =
     path: '/app/admin/appointments',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const MedecinAppOrdonnancesIdIndexRoute =
-  MedecinAppOrdonnancesIdIndexRouteImport.update({
-    id: '/ordonnances/$id/',
-    path: '/ordonnances/$id/',
-    getParentRoute: () => MedecinAppRoute,
-  } as any)
-const AuthenticatedAppReservationsIdIndexRoute =
-  AuthenticatedAppReservationsIdIndexRouteImport.update({
-    id: '/app/reservations/$id/',
-    path: '/app/reservations/$id/',
+const AuthenticatedAppAdminCommissionsRoute =
+  AuthenticatedAppAdminCommissionsRouteImport.update({
+    id: '/app/admin/commissions',
+    path: '/app/admin/commissions',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedAppPrescriptionsIdIndexRoute =
-  AuthenticatedAppPrescriptionsIdIndexRouteImport.update({
-    id: '/app/prescriptions/$id/',
-    path: '/app/prescriptions/$id/',
+const AuthenticatedAppAdminCouriersRoute =
+  AuthenticatedAppAdminCouriersRouteImport.update({
+    id: '/app/admin/couriers',
+    path: '/app/admin/couriers',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const MedecinAppOrdonnancesIdModifierRoute =
-  MedecinAppOrdonnancesIdModifierRouteImport.update({
-    id: '/ordonnances/$id/modifier',
-    path: '/ordonnances/$id/modifier',
-    getParentRoute: () => MedecinAppRoute,
+const AuthenticatedAppAdminFeedbackRoute =
+  AuthenticatedAppAdminFeedbackRouteImport.update({
+    id: '/app/admin/feedback',
+    path: '/app/admin/feedback',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
-const ApiPublicPaymentsOrangeNotifyRoute =
-  ApiPublicPaymentsOrangeNotifyRouteImport.update({
-    id: '/api/public/payments/orange/notify',
-    path: '/api/public/payments/orange/notify',
+const AuthenticatedAppAdminInventoryRoute =
+  AuthenticatedAppAdminInventoryRouteImport.update({
+    id: '/app/admin/inventory',
+    path: '/app/admin/inventory',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppAdminLogsRoute =
+  AuthenticatedAppAdminLogsRouteImport.update({
+    id: '/app/admin/logs',
+    path: '/app/admin/logs',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppAdminNeighborhoodsRoute =
+  AuthenticatedAppAdminNeighborhoodsRouteImport.update({
+    id: '/app/admin/neighborhoods',
+    path: '/app/admin/neighborhoods',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppAdminPatientsRoute =
+  AuthenticatedAppAdminPatientsRouteImport.update({
+    id: '/app/admin/patients',
+    path: '/app/admin/patients',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppAdminPharmaciesRoute =
+  AuthenticatedAppAdminPharmaciesRouteImport.update({
+    id: '/app/admin/pharmacies',
+    path: '/app/admin/pharmacies',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppAdminPractitionersRoute =
+  AuthenticatedAppAdminPractitionersRouteImport.update({
+    id: '/app/admin/practitioners',
+    path: '/app/admin/practitioners',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppAdminReviewsRoute =
+  AuthenticatedAppAdminReviewsRouteImport.update({
+    id: '/app/admin/reviews',
+    path: '/app/admin/reviews',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppAdminWhatsappRoute =
+  AuthenticatedAppAdminWhatsappRouteImport.update({
+    id: '/app/admin/whatsapp',
+    path: '/app/admin/whatsapp',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppAppointmentsIndexRoute =
+  AuthenticatedAppAppointmentsIndexRouteImport.update({
+    id: '/app/appointments/',
+    path: '/app/appointments/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppCourierIndexRoute =
+  AuthenticatedAppCourierIndexRouteImport.update({
+    id: '/app/courier/',
+    path: '/app/courier/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppCourierOnboardingRoute =
+  AuthenticatedAppCourierOnboardingRouteImport.update({
+    id: '/app/courier/onboarding',
+    path: '/app/courier/onboarding',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppHealthIndexRoute =
+  AuthenticatedAppHealthIndexRouteImport.update({
+    id: '/app/health/',
+    path: '/app/health/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppPharmaciesIndexRoute =
+  AuthenticatedAppPharmaciesIndexRouteImport.update({
+    id: '/app/pharmacies/',
+    path: '/app/pharmacies/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppPharmacyIndexRoute =
+  AuthenticatedAppPharmacyIndexRouteImport.update({
+    id: '/app/pharmacy/',
+    path: '/app/pharmacy/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppPharmacyOnboardingRoute =
+  AuthenticatedAppPharmacyOnboardingRouteImport.update({
+    id: '/app/pharmacy/onboarding',
+    path: '/app/pharmacy/onboarding',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppPraticienIndexRoute =
+  AuthenticatedAppPraticienIndexRouteImport.update({
+    id: '/app/praticien/',
+    path: '/app/praticien/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppPrescriptionsIndexRoute =
+  AuthenticatedAppPrescriptionsIndexRouteImport.update({
+    id: '/app/prescriptions/',
+    path: '/app/prescriptions/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppReservationsIndexRoute =
+  AuthenticatedAppReservationsIndexRouteImport.update({
+    id: '/app/reservations/',
+    path: '/app/reservations/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const ApiAuthGoogleIndexRoute = ApiAuthGoogleIndexRouteImport.update({
+  id: '/api/auth/google/',
+  path: '/api/auth/google/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthGoogleCallbackRoute = ApiAuthGoogleCallbackRouteImport.update({
+  id: '/api/auth/google/callback',
+  path: '/api/auth/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWhatsappWebhookRoute =
+  ApiPublicWhatsappWebhookRouteImport.update({
+    id: '/api/public/whatsapp/webhook',
+    path: '/api/public/whatsapp/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AuthenticatedAppReservationsIdTrackRoute =
-  AuthenticatedAppReservationsIdTrackRouteImport.update({
-    id: '/app/reservations/$id/track',
-    path: '/app/reservations/$id/track',
-    getParentRoute: () => AuthenticatedRoute,
+const MedecinAppOrdonnancesIndexRoute =
+  MedecinAppOrdonnancesIndexRouteImport.update({
+    id: '/ordonnances/',
+    path: '/ordonnances/',
+    getParentRoute: () => MedecinAppRoute,
   } as any)
-const AuthenticatedAppReservationsIdCheckoutRoute =
-  AuthenticatedAppReservationsIdCheckoutRouteImport.update({
-    id: '/app/reservations/$id/checkout',
-    path: '/app/reservations/$id/checkout',
-    getParentRoute: () => AuthenticatedRoute,
+const MedecinAppOrdonnancesNouvelleRoute =
+  MedecinAppOrdonnancesNouvelleRouteImport.update({
+    id: '/ordonnances/nouvelle',
+    path: '/ordonnances/nouvelle',
+    getParentRoute: () => MedecinAppRoute,
   } as any)
-const AuthenticatedAppPrescriptionsIdPharmaciesRoute =
-  AuthenticatedAppPrescriptionsIdPharmaciesRouteImport.update({
-    id: '/app/prescriptions/$id/pharmacies',
-    path: '/app/prescriptions/$id/pharmacies',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppPraticienRdvIdRoute =
-  AuthenticatedAppPraticienRdvIdRouteImport.update({
-    id: '/app/praticien/rdv/$id',
-    path: '/app/praticien/rdv/$id',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppPharmacyPharmacyIdReservationsRoute =
-  AuthenticatedAppPharmacyPharmacyIdReservationsRouteImport.update({
-    id: '/app/pharmacy/$pharmacyId/reservations',
-    path: '/app/pharmacy/$pharmacyId/reservations',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppPharmacyPharmacyIdInventoryRoute =
-  AuthenticatedAppPharmacyPharmacyIdInventoryRouteImport.update({
-    id: '/app/pharmacy/$pharmacyId/inventory',
-    path: '/app/pharmacy/$pharmacyId/inventory',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedAppPharmacyPharmacyIdCommissionsRoute =
-  AuthenticatedAppPharmacyPharmacyIdCommissionsRouteImport.update({
-    id: '/app/pharmacy/$pharmacyId/commissions',
-    path: '/app/pharmacy/$pharmacyId/commissions',
+const MedecinAppPatientsIndexRoute = MedecinAppPatientsIndexRouteImport.update({
+  id: '/patients/',
+  path: '/patients/',
+  getParentRoute: () => MedecinAppRoute,
+} as any)
+const AuthenticatedAppCourierDeliveriesIdRoute =
+  AuthenticatedAppCourierDeliveriesIdRouteImport.update({
+    id: '/app/courier/deliveries/$id',
+    path: '/app/courier/deliveries/$id',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedAppPaymentsOrangeReturnRoute =
@@ -457,11 +397,77 @@ const AuthenticatedAppPaymentsOrangeReturnRoute =
     path: '/app/payments/orange/return',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedAppCourierDeliveriesIdRoute =
-  AuthenticatedAppCourierDeliveriesIdRouteImport.update({
-    id: '/app/courier/deliveries/$id',
-    path: '/app/courier/deliveries/$id',
+const AuthenticatedAppPharmacyPharmacyIdCommissionsRoute =
+  AuthenticatedAppPharmacyPharmacyIdCommissionsRouteImport.update({
+    id: '/app/pharmacy/$pharmacyId/commissions',
+    path: '/app/pharmacy/$pharmacyId/commissions',
     getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppPharmacyPharmacyIdInventoryRoute =
+  AuthenticatedAppPharmacyPharmacyIdInventoryRouteImport.update({
+    id: '/app/pharmacy/$pharmacyId/inventory',
+    path: '/app/pharmacy/$pharmacyId/inventory',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppPharmacyPharmacyIdReservationsRoute =
+  AuthenticatedAppPharmacyPharmacyIdReservationsRouteImport.update({
+    id: '/app/pharmacy/$pharmacyId/reservations',
+    path: '/app/pharmacy/$pharmacyId/reservations',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppPraticienRdvIdRoute =
+  AuthenticatedAppPraticienRdvIdRouteImport.update({
+    id: '/app/praticien/rdv/$id',
+    path: '/app/praticien/rdv/$id',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppPrescriptionsIdIndexRoute =
+  AuthenticatedAppPrescriptionsIdIndexRouteImport.update({
+    id: '/app/prescriptions/$id/',
+    path: '/app/prescriptions/$id/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppPrescriptionsIdPharmaciesRoute =
+  AuthenticatedAppPrescriptionsIdPharmaciesRouteImport.update({
+    id: '/app/prescriptions/$id/pharmacies',
+    path: '/app/prescriptions/$id/pharmacies',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppReservationsIdIndexRoute =
+  AuthenticatedAppReservationsIdIndexRouteImport.update({
+    id: '/app/reservations/$id/',
+    path: '/app/reservations/$id/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppReservationsIdCheckoutRoute =
+  AuthenticatedAppReservationsIdCheckoutRouteImport.update({
+    id: '/app/reservations/$id/checkout',
+    path: '/app/reservations/$id/checkout',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAppReservationsIdTrackRoute =
+  AuthenticatedAppReservationsIdTrackRouteImport.update({
+    id: '/app/reservations/$id/track',
+    path: '/app/reservations/$id/track',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const ApiPublicPaymentsOrangeNotifyRoute =
+  ApiPublicPaymentsOrangeNotifyRouteImport.update({
+    id: '/api/public/payments/orange/notify',
+    path: '/api/public/payments/orange/notify',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const MedecinAppOrdonnancesIdIndexRoute =
+  MedecinAppOrdonnancesIdIndexRouteImport.update({
+    id: '/ordonnances/$id/',
+    path: '/ordonnances/$id/',
+    getParentRoute: () => MedecinAppRoute,
+  } as any)
+const MedecinAppOrdonnancesIdModifierRoute =
+  MedecinAppOrdonnancesIdModifierRouteImport.update({
+    id: '/ordonnances/$id/modifier',
+    path: '/ordonnances/$id/modifier',
+    getParentRoute: () => MedecinAppRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -474,6 +480,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/api/realtime': typeof ApiRealtimeRoute
   '/medecin/app': typeof MedecinAppRouteWithChildren
   '/medecin/connexion': typeof MedecinConnexionRoute
@@ -543,6 +550,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/api/realtime': typeof ApiRealtimeRoute
   '/medecin/connexion': typeof MedecinConnexionRoute
   '/medecin': typeof MedecinIndexRoute
@@ -614,6 +622,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/api/realtime': typeof ApiRealtimeRoute
   '/medecin/app': typeof MedecinAppRouteWithChildren
   '/medecin/connexion': typeof MedecinConnexionRoute
@@ -686,6 +695,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/verify-email'
     | '/api/realtime'
     | '/medecin/app'
     | '/medecin/connexion'
@@ -755,6 +765,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/verify-email'
     | '/api/realtime'
     | '/medecin/connexion'
     | '/medecin'
@@ -825,6 +836,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/verify-email'
     | '/api/realtime'
     | '/medecin/app'
     | '/medecin/connexion'
@@ -897,6 +909,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  VerifyEmailRoute: typeof VerifyEmailRoute
   ApiRealtimeRoute: typeof ApiRealtimeRoute
   ApiStorageSplatRoute: typeof ApiStorageSplatRoute
   ApiStorageUploadRoute: typeof ApiStorageUploadRoute
@@ -910,60 +923,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/medecin': {
-      id: '/medecin'
-      path: '/medecin'
-      fullPath: '/medecin'
-      preLoaderRoute: typeof MedecinRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/feedback': {
-      id: '/feedback'
-      path: '/feedback'
-      fullPath: '/feedback'
-      preLoaderRoute: typeof FeedbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth-callback': {
-      id: '/auth-callback'
-      path: '/auth-callback'
-      fullPath: '/auth-callback'
-      preLoaderRoute: typeof AuthCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -973,11 +937,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth-callback': {
+      id: '/auth-callback'
+      path: '/auth-callback'
+      fullPath: '/auth-callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feedback': {
+      id: '/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof FeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medecin': {
+      id: '/medecin'
+      path: '/medecin'
+      fullPath: '/medecin'
+      preLoaderRoute: typeof MedecinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/realtime': {
+      id: '/api/realtime'
+      path: '/api/realtime'
+      fullPath: '/api/realtime'
+      preLoaderRoute: typeof ApiRealtimeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/medecin/': {
@@ -987,13 +1014,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MedecinIndexRouteImport
       parentRoute: typeof MedecinRoute
     }
-    '/medecin/connexion': {
-      id: '/medecin/connexion'
-      path: '/connexion'
-      fullPath: '/medecin/connexion'
-      preLoaderRoute: typeof MedecinConnexionRouteImport
-      parentRoute: typeof MedecinRoute
-    }
     '/medecin/app': {
       id: '/medecin/app'
       path: '/app'
@@ -1001,88 +1021,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MedecinAppRouteImport
       parentRoute: typeof MedecinRoute
     }
-    '/api/realtime': {
-      id: '/api/realtime'
-      path: '/api/realtime'
-      fullPath: '/api/realtime'
-      preLoaderRoute: typeof ApiRealtimeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/medecin/app/': {
-      id: '/medecin/app/'
-      path: '/'
-      fullPath: '/medecin/app/'
-      preLoaderRoute: typeof MedecinAppIndexRouteImport
-      parentRoute: typeof MedecinAppRoute
+    '/medecin/connexion': {
+      id: '/medecin/connexion'
+      path: '/connexion'
+      fullPath: '/medecin/connexion'
+      preLoaderRoute: typeof MedecinConnexionRouteImport
+      parentRoute: typeof MedecinRoute
     }
     '/_authenticated/app/': {
       id: '/_authenticated/app/'
       path: '/app'
       fullPath: '/app/'
       preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/medecin/verifier/$token': {
-      id: '/medecin/verifier/$token'
-      path: '/verifier/$token'
-      fullPath: '/medecin/verifier/$token'
-      preLoaderRoute: typeof MedecinVerifierTokenRouteImport
-      parentRoute: typeof MedecinRoute
-    }
-    '/medecin/app/parametres': {
-      id: '/medecin/app/parametres'
-      path: '/parametres'
-      fullPath: '/medecin/app/parametres'
-      preLoaderRoute: typeof MedecinAppParametresRouteImport
-      parentRoute: typeof MedecinAppRoute
-    }
-    '/medecin/app/modeles': {
-      id: '/medecin/app/modeles'
-      path: '/modeles'
-      fullPath: '/medecin/app/modeles'
-      preLoaderRoute: typeof MedecinAppModelesRouteImport
-      parentRoute: typeof MedecinAppRoute
-    }
-    '/api/v1/$': {
-      id: '/api/v1/$'
-      path: '/api/v1/$'
-      fullPath: '/api/v1/$'
-      preLoaderRoute: typeof ApiV1SplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/tts/bambara': {
-      id: '/api/tts/bambara'
-      path: '/api/tts/bambara'
-      fullPath: '/api/tts/bambara'
-      preLoaderRoute: typeof ApiTtsBambaraRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/storage/upload': {
-      id: '/api/storage/upload'
-      path: '/api/storage/upload'
-      fullPath: '/api/storage/upload'
-      preLoaderRoute: typeof ApiStorageUploadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/storage/$': {
-      id: '/api/storage/$'
-      path: '/api/storage/$'
-      fullPath: '/api/storage/$'
-      preLoaderRoute: typeof ApiStorageSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/app/scan': {
-      id: '/_authenticated/app/scan'
-      path: '/app/scan'
-      fullPath: '/app/scan'
-      preLoaderRoute: typeof AuthenticatedAppScanRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/profile': {
-      id: '/_authenticated/app/profile'
-      path: '/app/profile'
-      fullPath: '/app/profile'
-      preLoaderRoute: typeof AuthenticatedAppProfileRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/app/otc': {
@@ -1092,200 +1042,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppOtcRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/medecin/app/patients/': {
-      id: '/medecin/app/patients/'
-      path: '/patients'
-      fullPath: '/medecin/app/patients/'
-      preLoaderRoute: typeof MedecinAppPatientsIndexRouteImport
-      parentRoute: typeof MedecinAppRoute
+    '/_authenticated/app/profile': {
+      id: '/_authenticated/app/profile'
+      path: '/app/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof AuthenticatedAppProfileRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/medecin/app/ordonnances/': {
-      id: '/medecin/app/ordonnances/'
-      path: '/ordonnances'
-      fullPath: '/medecin/app/ordonnances/'
-      preLoaderRoute: typeof MedecinAppOrdonnancesIndexRouteImport
-      parentRoute: typeof MedecinAppRoute
+    '/_authenticated/app/scan': {
+      id: '/_authenticated/app/scan'
+      path: '/app/scan'
+      fullPath: '/app/scan'
+      preLoaderRoute: typeof AuthenticatedAppScanRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/api/auth/google/': {
-      id: '/api/auth/google/'
-      path: '/api/auth/google'
-      fullPath: '/api/auth/google/'
-      preLoaderRoute: typeof ApiAuthGoogleIndexRouteImport
+    '/api/storage/$': {
+      id: '/api/storage/$'
+      path: '/api/storage/$'
+      fullPath: '/api/storage/$'
+      preLoaderRoute: typeof ApiStorageSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/app/reservations/': {
-      id: '/_authenticated/app/reservations/'
-      path: '/app/reservations'
-      fullPath: '/app/reservations/'
-      preLoaderRoute: typeof AuthenticatedAppReservationsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/api/storage/upload': {
+      id: '/api/storage/upload'
+      path: '/api/storage/upload'
+      fullPath: '/api/storage/upload'
+      preLoaderRoute: typeof ApiStorageUploadRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/app/prescriptions/': {
-      id: '/_authenticated/app/prescriptions/'
-      path: '/app/prescriptions'
-      fullPath: '/app/prescriptions/'
-      preLoaderRoute: typeof AuthenticatedAppPrescriptionsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/api/tts/bambara': {
+      id: '/api/tts/bambara'
+      path: '/api/tts/bambara'
+      fullPath: '/api/tts/bambara'
+      preLoaderRoute: typeof ApiTtsBambaraRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/app/praticien/': {
-      id: '/_authenticated/app/praticien/'
-      path: '/app/praticien'
-      fullPath: '/app/praticien/'
-      preLoaderRoute: typeof AuthenticatedAppPraticienIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/api/v1/$': {
+      id: '/api/v1/$'
+      path: '/api/v1/$'
+      fullPath: '/api/v1/$'
+      preLoaderRoute: typeof ApiV1SplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/app/pharmacy/': {
-      id: '/_authenticated/app/pharmacy/'
-      path: '/app/pharmacy'
-      fullPath: '/app/pharmacy/'
-      preLoaderRoute: typeof AuthenticatedAppPharmacyIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/medecin/app/': {
+      id: '/medecin/app/'
+      path: '/'
+      fullPath: '/medecin/app/'
+      preLoaderRoute: typeof MedecinAppIndexRouteImport
+      parentRoute: typeof MedecinAppRoute
     }
-    '/_authenticated/app/pharmacies/': {
-      id: '/_authenticated/app/pharmacies/'
-      path: '/app/pharmacies'
-      fullPath: '/app/pharmacies/'
-      preLoaderRoute: typeof AuthenticatedAppPharmaciesIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/medecin/app/modeles': {
+      id: '/medecin/app/modeles'
+      path: '/modeles'
+      fullPath: '/medecin/app/modeles'
+      preLoaderRoute: typeof MedecinAppModelesRouteImport
+      parentRoute: typeof MedecinAppRoute
     }
-    '/_authenticated/app/health/': {
-      id: '/_authenticated/app/health/'
-      path: '/app/health'
-      fullPath: '/app/health/'
-      preLoaderRoute: typeof AuthenticatedAppHealthIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/medecin/app/parametres': {
+      id: '/medecin/app/parametres'
+      path: '/parametres'
+      fullPath: '/medecin/app/parametres'
+      preLoaderRoute: typeof MedecinAppParametresRouteImport
+      parentRoute: typeof MedecinAppRoute
     }
-    '/_authenticated/app/courier/': {
-      id: '/_authenticated/app/courier/'
-      path: '/app/courier'
-      fullPath: '/app/courier/'
-      preLoaderRoute: typeof AuthenticatedAppCourierIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/appointments/': {
-      id: '/_authenticated/app/appointments/'
-      path: '/app/appointments'
-      fullPath: '/app/appointments/'
-      preLoaderRoute: typeof AuthenticatedAppAppointmentsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/medecin/verifier/$token': {
+      id: '/medecin/verifier/$token'
+      path: '/verifier/$token'
+      fullPath: '/medecin/verifier/$token'
+      preLoaderRoute: typeof MedecinVerifierTokenRouteImport
+      parentRoute: typeof MedecinRoute
     }
     '/_authenticated/app/admin/': {
       id: '/_authenticated/app/admin/'
       path: '/app/admin'
       fullPath: '/app/admin/'
       preLoaderRoute: typeof AuthenticatedAppAdminIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/medecin/app/ordonnances/nouvelle': {
-      id: '/medecin/app/ordonnances/nouvelle'
-      path: '/ordonnances/nouvelle'
-      fullPath: '/medecin/app/ordonnances/nouvelle'
-      preLoaderRoute: typeof MedecinAppOrdonnancesNouvelleRouteImport
-      parentRoute: typeof MedecinAppRoute
-    }
-    '/api/public/whatsapp/webhook': {
-      id: '/api/public/whatsapp/webhook'
-      path: '/api/public/whatsapp/webhook'
-      fullPath: '/api/public/whatsapp/webhook'
-      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/auth/google/callback': {
-      id: '/api/auth/google/callback'
-      path: '/api/auth/google/callback'
-      fullPath: '/api/auth/google/callback'
-      preLoaderRoute: typeof ApiAuthGoogleCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/app/pharmacy/onboarding': {
-      id: '/_authenticated/app/pharmacy/onboarding'
-      path: '/app/pharmacy/onboarding'
-      fullPath: '/app/pharmacy/onboarding'
-      preLoaderRoute: typeof AuthenticatedAppPharmacyOnboardingRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/courier/onboarding': {
-      id: '/_authenticated/app/courier/onboarding'
-      path: '/app/courier/onboarding'
-      fullPath: '/app/courier/onboarding'
-      preLoaderRoute: typeof AuthenticatedAppCourierOnboardingRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/whatsapp': {
-      id: '/_authenticated/app/admin/whatsapp'
-      path: '/app/admin/whatsapp'
-      fullPath: '/app/admin/whatsapp'
-      preLoaderRoute: typeof AuthenticatedAppAdminWhatsappRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/reviews': {
-      id: '/_authenticated/app/admin/reviews'
-      path: '/app/admin/reviews'
-      fullPath: '/app/admin/reviews'
-      preLoaderRoute: typeof AuthenticatedAppAdminReviewsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/practitioners': {
-      id: '/_authenticated/app/admin/practitioners'
-      path: '/app/admin/practitioners'
-      fullPath: '/app/admin/practitioners'
-      preLoaderRoute: typeof AuthenticatedAppAdminPractitionersRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/pharmacies': {
-      id: '/_authenticated/app/admin/pharmacies'
-      path: '/app/admin/pharmacies'
-      fullPath: '/app/admin/pharmacies'
-      preLoaderRoute: typeof AuthenticatedAppAdminPharmaciesRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/patients': {
-      id: '/_authenticated/app/admin/patients'
-      path: '/app/admin/patients'
-      fullPath: '/app/admin/patients'
-      preLoaderRoute: typeof AuthenticatedAppAdminPatientsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/neighborhoods': {
-      id: '/_authenticated/app/admin/neighborhoods'
-      path: '/app/admin/neighborhoods'
-      fullPath: '/app/admin/neighborhoods'
-      preLoaderRoute: typeof AuthenticatedAppAdminNeighborhoodsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/logs': {
-      id: '/_authenticated/app/admin/logs'
-      path: '/app/admin/logs'
-      fullPath: '/app/admin/logs'
-      preLoaderRoute: typeof AuthenticatedAppAdminLogsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/inventory': {
-      id: '/_authenticated/app/admin/inventory'
-      path: '/app/admin/inventory'
-      fullPath: '/app/admin/inventory'
-      preLoaderRoute: typeof AuthenticatedAppAdminInventoryRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/feedback': {
-      id: '/_authenticated/app/admin/feedback'
-      path: '/app/admin/feedback'
-      fullPath: '/app/admin/feedback'
-      preLoaderRoute: typeof AuthenticatedAppAdminFeedbackRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/couriers': {
-      id: '/_authenticated/app/admin/couriers'
-      path: '/app/admin/couriers'
-      fullPath: '/app/admin/couriers'
-      preLoaderRoute: typeof AuthenticatedAppAdminCouriersRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/admin/commissions': {
-      id: '/_authenticated/app/admin/commissions'
-      path: '/app/admin/commissions'
-      fullPath: '/app/admin/commissions'
-      preLoaderRoute: typeof AuthenticatedAppAdminCommissionsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/app/admin/appointments': {
@@ -1295,88 +1126,200 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAdminAppointmentsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/medecin/app/ordonnances/$id/': {
-      id: '/medecin/app/ordonnances/$id/'
-      path: '/ordonnances/$id'
-      fullPath: '/medecin/app/ordonnances/$id/'
-      preLoaderRoute: typeof MedecinAppOrdonnancesIdIndexRouteImport
-      parentRoute: typeof MedecinAppRoute
-    }
-    '/_authenticated/app/reservations/$id/': {
-      id: '/_authenticated/app/reservations/$id/'
-      path: '/app/reservations/$id'
-      fullPath: '/app/reservations/$id/'
-      preLoaderRoute: typeof AuthenticatedAppReservationsIdIndexRouteImport
+    '/_authenticated/app/admin/commissions': {
+      id: '/_authenticated/app/admin/commissions'
+      path: '/app/admin/commissions'
+      fullPath: '/app/admin/commissions'
+      preLoaderRoute: typeof AuthenticatedAppAdminCommissionsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/app/prescriptions/$id/': {
-      id: '/_authenticated/app/prescriptions/$id/'
-      path: '/app/prescriptions/$id'
-      fullPath: '/app/prescriptions/$id/'
-      preLoaderRoute: typeof AuthenticatedAppPrescriptionsIdIndexRouteImport
+    '/_authenticated/app/admin/couriers': {
+      id: '/_authenticated/app/admin/couriers'
+      path: '/app/admin/couriers'
+      fullPath: '/app/admin/couriers'
+      preLoaderRoute: typeof AuthenticatedAppAdminCouriersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/medecin/app/ordonnances/$id/modifier': {
-      id: '/medecin/app/ordonnances/$id/modifier'
-      path: '/ordonnances/$id/modifier'
-      fullPath: '/medecin/app/ordonnances/$id/modifier'
-      preLoaderRoute: typeof MedecinAppOrdonnancesIdModifierRouteImport
-      parentRoute: typeof MedecinAppRoute
+    '/_authenticated/app/admin/feedback': {
+      id: '/_authenticated/app/admin/feedback'
+      path: '/app/admin/feedback'
+      fullPath: '/app/admin/feedback'
+      preLoaderRoute: typeof AuthenticatedAppAdminFeedbackRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/api/public/payments/orange/notify': {
-      id: '/api/public/payments/orange/notify'
-      path: '/api/public/payments/orange/notify'
-      fullPath: '/api/public/payments/orange/notify'
-      preLoaderRoute: typeof ApiPublicPaymentsOrangeNotifyRouteImport
+    '/_authenticated/app/admin/inventory': {
+      id: '/_authenticated/app/admin/inventory'
+      path: '/app/admin/inventory'
+      fullPath: '/app/admin/inventory'
+      preLoaderRoute: typeof AuthenticatedAppAdminInventoryRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/admin/logs': {
+      id: '/_authenticated/app/admin/logs'
+      path: '/app/admin/logs'
+      fullPath: '/app/admin/logs'
+      preLoaderRoute: typeof AuthenticatedAppAdminLogsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/admin/neighborhoods': {
+      id: '/_authenticated/app/admin/neighborhoods'
+      path: '/app/admin/neighborhoods'
+      fullPath: '/app/admin/neighborhoods'
+      preLoaderRoute: typeof AuthenticatedAppAdminNeighborhoodsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/admin/patients': {
+      id: '/_authenticated/app/admin/patients'
+      path: '/app/admin/patients'
+      fullPath: '/app/admin/patients'
+      preLoaderRoute: typeof AuthenticatedAppAdminPatientsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/admin/pharmacies': {
+      id: '/_authenticated/app/admin/pharmacies'
+      path: '/app/admin/pharmacies'
+      fullPath: '/app/admin/pharmacies'
+      preLoaderRoute: typeof AuthenticatedAppAdminPharmaciesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/admin/practitioners': {
+      id: '/_authenticated/app/admin/practitioners'
+      path: '/app/admin/practitioners'
+      fullPath: '/app/admin/practitioners'
+      preLoaderRoute: typeof AuthenticatedAppAdminPractitionersRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/admin/reviews': {
+      id: '/_authenticated/app/admin/reviews'
+      path: '/app/admin/reviews'
+      fullPath: '/app/admin/reviews'
+      preLoaderRoute: typeof AuthenticatedAppAdminReviewsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/admin/whatsapp': {
+      id: '/_authenticated/app/admin/whatsapp'
+      path: '/app/admin/whatsapp'
+      fullPath: '/app/admin/whatsapp'
+      preLoaderRoute: typeof AuthenticatedAppAdminWhatsappRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/appointments/': {
+      id: '/_authenticated/app/appointments/'
+      path: '/app/appointments'
+      fullPath: '/app/appointments/'
+      preLoaderRoute: typeof AuthenticatedAppAppointmentsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/courier/': {
+      id: '/_authenticated/app/courier/'
+      path: '/app/courier'
+      fullPath: '/app/courier/'
+      preLoaderRoute: typeof AuthenticatedAppCourierIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/courier/onboarding': {
+      id: '/_authenticated/app/courier/onboarding'
+      path: '/app/courier/onboarding'
+      fullPath: '/app/courier/onboarding'
+      preLoaderRoute: typeof AuthenticatedAppCourierOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/health/': {
+      id: '/_authenticated/app/health/'
+      path: '/app/health'
+      fullPath: '/app/health/'
+      preLoaderRoute: typeof AuthenticatedAppHealthIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/pharmacies/': {
+      id: '/_authenticated/app/pharmacies/'
+      path: '/app/pharmacies'
+      fullPath: '/app/pharmacies/'
+      preLoaderRoute: typeof AuthenticatedAppPharmaciesIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/pharmacy/': {
+      id: '/_authenticated/app/pharmacy/'
+      path: '/app/pharmacy'
+      fullPath: '/app/pharmacy/'
+      preLoaderRoute: typeof AuthenticatedAppPharmacyIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/pharmacy/onboarding': {
+      id: '/_authenticated/app/pharmacy/onboarding'
+      path: '/app/pharmacy/onboarding'
+      fullPath: '/app/pharmacy/onboarding'
+      preLoaderRoute: typeof AuthenticatedAppPharmacyOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/praticien/': {
+      id: '/_authenticated/app/praticien/'
+      path: '/app/praticien'
+      fullPath: '/app/praticien/'
+      preLoaderRoute: typeof AuthenticatedAppPraticienIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/prescriptions/': {
+      id: '/_authenticated/app/prescriptions/'
+      path: '/app/prescriptions'
+      fullPath: '/app/prescriptions/'
+      preLoaderRoute: typeof AuthenticatedAppPrescriptionsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/reservations/': {
+      id: '/_authenticated/app/reservations/'
+      path: '/app/reservations'
+      fullPath: '/app/reservations/'
+      preLoaderRoute: typeof AuthenticatedAppReservationsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/api/auth/google/': {
+      id: '/api/auth/google/'
+      path: '/api/auth/google'
+      fullPath: '/api/auth/google/'
+      preLoaderRoute: typeof ApiAuthGoogleIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/app/reservations/$id/track': {
-      id: '/_authenticated/app/reservations/$id/track'
-      path: '/app/reservations/$id/track'
-      fullPath: '/app/reservations/$id/track'
-      preLoaderRoute: typeof AuthenticatedAppReservationsIdTrackRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/api/auth/google/callback': {
+      id: '/api/auth/google/callback'
+      path: '/api/auth/google/callback'
+      fullPath: '/api/auth/google/callback'
+      preLoaderRoute: typeof ApiAuthGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/app/reservations/$id/checkout': {
-      id: '/_authenticated/app/reservations/$id/checkout'
-      path: '/app/reservations/$id/checkout'
-      fullPath: '/app/reservations/$id/checkout'
-      preLoaderRoute: typeof AuthenticatedAppReservationsIdCheckoutRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/api/public/whatsapp/webhook': {
+      id: '/api/public/whatsapp/webhook'
+      path: '/api/public/whatsapp/webhook'
+      fullPath: '/api/public/whatsapp/webhook'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/app/prescriptions/$id/pharmacies': {
-      id: '/_authenticated/app/prescriptions/$id/pharmacies'
-      path: '/app/prescriptions/$id/pharmacies'
-      fullPath: '/app/prescriptions/$id/pharmacies'
-      preLoaderRoute: typeof AuthenticatedAppPrescriptionsIdPharmaciesRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/medecin/app/ordonnances/': {
+      id: '/medecin/app/ordonnances/'
+      path: '/ordonnances'
+      fullPath: '/medecin/app/ordonnances/'
+      preLoaderRoute: typeof MedecinAppOrdonnancesIndexRouteImport
+      parentRoute: typeof MedecinAppRoute
     }
-    '/_authenticated/app/praticien/rdv/$id': {
-      id: '/_authenticated/app/praticien/rdv/$id'
-      path: '/app/praticien/rdv/$id'
-      fullPath: '/app/praticien/rdv/$id'
-      preLoaderRoute: typeof AuthenticatedAppPraticienRdvIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/medecin/app/ordonnances/nouvelle': {
+      id: '/medecin/app/ordonnances/nouvelle'
+      path: '/ordonnances/nouvelle'
+      fullPath: '/medecin/app/ordonnances/nouvelle'
+      preLoaderRoute: typeof MedecinAppOrdonnancesNouvelleRouteImport
+      parentRoute: typeof MedecinAppRoute
     }
-    '/_authenticated/app/pharmacy/$pharmacyId/reservations': {
-      id: '/_authenticated/app/pharmacy/$pharmacyId/reservations'
-      path: '/app/pharmacy/$pharmacyId/reservations'
-      fullPath: '/app/pharmacy/$pharmacyId/reservations'
-      preLoaderRoute: typeof AuthenticatedAppPharmacyPharmacyIdReservationsRouteImport
-      parentRoute: typeof AuthenticatedRoute
+    '/medecin/app/patients/': {
+      id: '/medecin/app/patients/'
+      path: '/patients'
+      fullPath: '/medecin/app/patients/'
+      preLoaderRoute: typeof MedecinAppPatientsIndexRouteImport
+      parentRoute: typeof MedecinAppRoute
     }
-    '/_authenticated/app/pharmacy/$pharmacyId/inventory': {
-      id: '/_authenticated/app/pharmacy/$pharmacyId/inventory'
-      path: '/app/pharmacy/$pharmacyId/inventory'
-      fullPath: '/app/pharmacy/$pharmacyId/inventory'
-      preLoaderRoute: typeof AuthenticatedAppPharmacyPharmacyIdInventoryRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/app/pharmacy/$pharmacyId/commissions': {
-      id: '/_authenticated/app/pharmacy/$pharmacyId/commissions'
-      path: '/app/pharmacy/$pharmacyId/commissions'
-      fullPath: '/app/pharmacy/$pharmacyId/commissions'
-      preLoaderRoute: typeof AuthenticatedAppPharmacyPharmacyIdCommissionsRouteImport
+    '/_authenticated/app/courier/deliveries/$id': {
+      id: '/_authenticated/app/courier/deliveries/$id'
+      path: '/app/courier/deliveries/$id'
+      fullPath: '/app/courier/deliveries/$id'
+      preLoaderRoute: typeof AuthenticatedAppCourierDeliveriesIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/app/payments/orange/return': {
@@ -1386,12 +1329,89 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppPaymentsOrangeReturnRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/app/courier/deliveries/$id': {
-      id: '/_authenticated/app/courier/deliveries/$id'
-      path: '/app/courier/deliveries/$id'
-      fullPath: '/app/courier/deliveries/$id'
-      preLoaderRoute: typeof AuthenticatedAppCourierDeliveriesIdRouteImport
+    '/_authenticated/app/pharmacy/$pharmacyId/commissions': {
+      id: '/_authenticated/app/pharmacy/$pharmacyId/commissions'
+      path: '/app/pharmacy/$pharmacyId/commissions'
+      fullPath: '/app/pharmacy/$pharmacyId/commissions'
+      preLoaderRoute: typeof AuthenticatedAppPharmacyPharmacyIdCommissionsRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/pharmacy/$pharmacyId/inventory': {
+      id: '/_authenticated/app/pharmacy/$pharmacyId/inventory'
+      path: '/app/pharmacy/$pharmacyId/inventory'
+      fullPath: '/app/pharmacy/$pharmacyId/inventory'
+      preLoaderRoute: typeof AuthenticatedAppPharmacyPharmacyIdInventoryRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/pharmacy/$pharmacyId/reservations': {
+      id: '/_authenticated/app/pharmacy/$pharmacyId/reservations'
+      path: '/app/pharmacy/$pharmacyId/reservations'
+      fullPath: '/app/pharmacy/$pharmacyId/reservations'
+      preLoaderRoute: typeof AuthenticatedAppPharmacyPharmacyIdReservationsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/praticien/rdv/$id': {
+      id: '/_authenticated/app/praticien/rdv/$id'
+      path: '/app/praticien/rdv/$id'
+      fullPath: '/app/praticien/rdv/$id'
+      preLoaderRoute: typeof AuthenticatedAppPraticienRdvIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/prescriptions/$id/': {
+      id: '/_authenticated/app/prescriptions/$id/'
+      path: '/app/prescriptions/$id'
+      fullPath: '/app/prescriptions/$id/'
+      preLoaderRoute: typeof AuthenticatedAppPrescriptionsIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/prescriptions/$id/pharmacies': {
+      id: '/_authenticated/app/prescriptions/$id/pharmacies'
+      path: '/app/prescriptions/$id/pharmacies'
+      fullPath: '/app/prescriptions/$id/pharmacies'
+      preLoaderRoute: typeof AuthenticatedAppPrescriptionsIdPharmaciesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/reservations/$id/': {
+      id: '/_authenticated/app/reservations/$id/'
+      path: '/app/reservations/$id'
+      fullPath: '/app/reservations/$id/'
+      preLoaderRoute: typeof AuthenticatedAppReservationsIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/reservations/$id/checkout': {
+      id: '/_authenticated/app/reservations/$id/checkout'
+      path: '/app/reservations/$id/checkout'
+      fullPath: '/app/reservations/$id/checkout'
+      preLoaderRoute: typeof AuthenticatedAppReservationsIdCheckoutRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/app/reservations/$id/track': {
+      id: '/_authenticated/app/reservations/$id/track'
+      path: '/app/reservations/$id/track'
+      fullPath: '/app/reservations/$id/track'
+      preLoaderRoute: typeof AuthenticatedAppReservationsIdTrackRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/api/public/payments/orange/notify': {
+      id: '/api/public/payments/orange/notify'
+      path: '/api/public/payments/orange/notify'
+      fullPath: '/api/public/payments/orange/notify'
+      preLoaderRoute: typeof ApiPublicPaymentsOrangeNotifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medecin/app/ordonnances/$id/': {
+      id: '/medecin/app/ordonnances/$id/'
+      path: '/ordonnances/$id'
+      fullPath: '/medecin/app/ordonnances/$id/'
+      preLoaderRoute: typeof MedecinAppOrdonnancesIdIndexRouteImport
+      parentRoute: typeof MedecinAppRoute
+    }
+    '/medecin/app/ordonnances/$id/modifier': {
+      id: '/medecin/app/ordonnances/$id/modifier'
+      path: '/ordonnances/$id/modifier'
+      fullPath: '/medecin/app/ordonnances/$id/modifier'
+      preLoaderRoute: typeof MedecinAppOrdonnancesIdModifierRouteImport
+      parentRoute: typeof MedecinAppRoute
     }
   }
 }
@@ -1554,6 +1574,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  VerifyEmailRoute: VerifyEmailRoute,
   ApiRealtimeRoute: ApiRealtimeRoute,
   ApiStorageSplatRoute: ApiStorageSplatRoute,
   ApiStorageUploadRoute: ApiStorageUploadRoute,

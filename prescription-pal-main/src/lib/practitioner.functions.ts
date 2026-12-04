@@ -71,8 +71,14 @@ async function getMyPractitioner(userId: string): Promise<PractitionerMe | null>
 
   // Auto-claim: an admin invited this email but the account was created
   // (or the email changed) afterwards — link the profile on first visit.
-  const user = await prisma.users.findUnique({ where: { id: userId }, select: { email: true } });
-  const normalized = (user?.email ?? "").trim().toLowerCase();
+  // Seulement si l'adresse a été vérifiée : sinon un compte frauduleux
+  // pourrait revendiquer le profil d'un praticien invité.
+  const user = await prisma.users.findUnique({
+    where: { id: userId },
+    select: { email: true, email_verified_at: true },
+  });
+  if (!user?.email || !user.email_verified_at) return null;
+  const normalized = user.email.trim().toLowerCase();
   if (!normalized) return null;
   const invited = await prisma.practitioners.findFirst({
     where: { user_id: null, claim_email: { equals: normalized, mode: "insensitive" } },
@@ -189,7 +195,7 @@ export const getMyPractitionerDashboard = createServerFn({ method: "POST" })
 
 export const getPractitionerAppointment = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(
     async ({
       data,
@@ -219,7 +225,7 @@ export const getPractitionerAppointment = createServerFn({ method: "POST" })
 
 export const respondToAppointment = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -257,7 +263,7 @@ export const respondToAppointment = createServerFn({ method: "POST" })
 
 export const saveAppointmentNotes = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -300,7 +306,7 @@ export const saveAppointmentNotes = createServerFn({ method: "POST" })
 
 export const setPractitionerAvailability = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ available: z.boolean() }).parse(input))
+  .validator((input: unknown) => z.object({ available: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const me = await getMyPractitioner(context.userId);
     if (!me) throw new Error("Aucun profil praticien lié à ce compte.");
@@ -315,7 +321,7 @@ export const setPractitionerAvailability = createServerFn({ method: "POST" })
 /** Practitioner sends a manual reminder to the patient (notification created by the prisma hooks). */
 export const sendAppointmentReminder = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const me = await getMyPractitioner(context.userId);
     if (!me) throw new Error("Aucun profil praticien lié à ce compte.");
@@ -390,7 +396,7 @@ async function findPatientAppointment(userId: string, id: string) {
 /** Patient confirms attendance (accepted) or confirms the consultation took place (completed). */
 export const patientConfirmAppointment = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ id: z.string().uuid(), kind: z.enum(["attendance", "completed"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -412,7 +418,7 @@ export const patientConfirmAppointment = createServerFn({ method: "POST" })
 
 export const patientRespondToProposal = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ id: z.string().uuid(), accept: z.boolean() }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -428,7 +434,7 @@ export const patientRespondToProposal = createServerFn({ method: "POST" })
 
 export const cancelAppointment = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const row = await findPatientAppointment(context.userId, data.id);
     if (!row) throw new Error("Rendez-vous introuvable.");

@@ -29,7 +29,7 @@ async function loadAdmin(userId: string) {
  */
 export const flagPrescriptionForReview = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),
@@ -247,7 +247,7 @@ export const listPrescriptionReviews = createServerFn({ method: "POST" })
 
 export const resolvePrescriptionReview = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),
@@ -306,7 +306,7 @@ export const resolvePrescriptionReview = createServerFn({ method: "POST" })
  */
 export const requestRetake = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),
@@ -358,7 +358,7 @@ export const requestRetake = createServerFn({ method: "POST" })
  */
 export const editExtraction = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),

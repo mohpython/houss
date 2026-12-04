@@ -100,7 +100,7 @@ export const listMyDeliveries = createServerFn({ method: "GET" })
 /** Détail d'une course (null si introuvable ou non autorisée). */
 export const getCourierDelivery = createServerFn({ method: "GET" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const { reservationAccess } = await import("@/server/authz.server");

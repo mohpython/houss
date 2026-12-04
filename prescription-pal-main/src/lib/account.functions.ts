@@ -24,7 +24,7 @@ export const getMyLanguage = createServerFn({ method: "GET" })
 
 export const setMyLanguage = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ language: z.enum(["fr", "en", "ar"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -52,7 +52,7 @@ export const listMyNotifications = createServerFn({ method: "GET" })
 /** Marque comme lues une notification (`id`) ou toutes (`all: true`). */
 export const markNotificationsRead = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ id: z.string().uuid().optional(), all: z.boolean().optional() }).parse(input),
   )
   .handler(async ({ data, context }) => {

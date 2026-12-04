@@ -55,6 +55,7 @@ function Detail() {
     status: string;
     prescription_date_raw: string | null;
     date_source: string | null;
+    source: string | null;
   } | null>(null);
   const [items, setItems] = useState<Item[] | null>(null);
 
@@ -125,7 +126,7 @@ function Detail() {
         data: { prescriptionId: id, patientLat: geo.lat, patientLng: geo.lng },
       });
       toast.success(t("rxDetail.sentTo", { name: r.pharmacyName, count: r.matchedCount }));
-      router.navigate({ to: "/app/reservations/$id/track", params: { id: r.reservationId } });
+      router.navigate({ to: "/app/reservations/$id/checkout", params: { id: r.reservationId } });
     } catch (err) {
       toast.message(t("rxDetail.noPharmFound"), {
         description: err instanceof Error ? err.message : undefined,
@@ -155,6 +156,11 @@ function Detail() {
               <p className="mt-1 text-sm text-muted-foreground">
                 {rx.hospital ?? ""} {rx.prescription_date ? `· ${rx.prescription_date}` : ""}
               </p>
+              <div className="mt-2">
+                <Badge variant="secondary" className={rx.source === "doctor" ? "bg-emerald-500/10 text-emerald-700" : "bg-sky-500/10 text-sky-700"}>
+                  {rx.source === "doctor" ? t("rxList.electronic") : t("rxList.scanned")}
+                </Badge>
+              </div>
             </div>
             {rx.ai_confidence !== null && (
               <Badge

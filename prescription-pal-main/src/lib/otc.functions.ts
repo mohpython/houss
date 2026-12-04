@@ -10,7 +10,7 @@ import { toPlain } from "@/server/serialize";
  */
 export const createOtcOrder = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         medicines: z.array(z.string().trim().min(2).max(120)).min(1).max(10),
@@ -37,10 +37,13 @@ export const createOtcOrder = createServerFn({ method: "POST" })
 /** Identify medicine names from a photo of the box / blister (AI vision). */
 export const extractOtcPhoto = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ image: z.string().min(50).max(12_000_000) }).parse(input),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { rateLimit } = await import("@/server/rate-limit.server");
+    // Appel de vision payant : limite par compte (l'abus coûte de l'argent).
+    rateLimit(`ai-otc-extract:${context.userId}`, 20, 3600_000);
     const { extractOtcFromImage } = await import("./otc-core.server");
     return extractOtcFromImage(data.image);
   });

@@ -33,7 +33,7 @@ async function assertCanViewCommissions(userId: string, pharmacyId: string) {
 /** Commissions d'une pharmacie : dû, réglé, historique, détail par commande. */
 export const getPharmacyCommissions = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ pharmacyId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ pharmacyId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const ph = await assertCanViewCommissions(context.userId, data.pharmacyId);
@@ -188,7 +188,7 @@ export const listPlatformCommissions = createServerFn({ method: "POST" })
 /** Marque les commissions d'une pharmacie comme réglées (admin). */
 export const markCommissionsCollected = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         pharmacyId: z.string().uuid(),
@@ -240,7 +240,7 @@ export const markCommissionsCollected = createServerFn({ method: "POST" })
 /** Modifie le taux de commission d'une pharmacie (admin uniquement). */
 export const setPharmacyCommissionRate = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         pharmacyId: z.string().uuid(),

@@ -123,7 +123,7 @@ export const listPatients = createServerFn({ method: "POST" })
 /** Order history of one user. */
 export const getPatientOrders = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ userId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ userId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const { assertAdmin } = await import("@/server/authz.server");
@@ -168,7 +168,7 @@ export const getPatientOrders = createServerFn({ method: "POST" })
 /** Grant or revoke the admin role for a user (professional roles are managed on their own pages). */
 export const setAdminRole = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ userId: z.string().uuid(), admin: z.boolean() }).parse(input),
   )
   .handler(async ({ data, context }) => {

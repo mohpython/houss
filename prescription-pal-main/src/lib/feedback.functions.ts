@@ -17,7 +17,7 @@ const ratingSchema = z.object({
 /** A signed-in patient rates one of their own completed orders. */
 export const submitReservationFeedback = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     ratingSchema.extend({ reservationId: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -70,7 +70,7 @@ export const submitReservationFeedback = createServerFn({ method: "POST" })
 /** A signed-in patient sends a general remark (must have at least one order). */
 export const submitGeneralFeedback = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => ratingSchema.parse(input))
+  .validator((input: unknown) => ratingSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { prisma } = await import("@/server/db.server");
@@ -95,7 +95,7 @@ export const submitGeneralFeedback = createServerFn({ method: "POST" })
 
 /** Checks that a phone number belongs to an existing customer (no account needed). */
 export const checkFeedbackEligibility = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ phone: z.string().trim().min(6).max(25) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -119,7 +119,7 @@ export const checkFeedbackEligibility = createServerFn({ method: "POST" })
 
 /** Stores a remark from a verified customer phone number. */
 export const submitPhoneFeedback = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     ratingSchema.extend({ phone: z.string().trim().min(6).max(25) }).parse(input),
   )
   .handler(async ({ data }) => {

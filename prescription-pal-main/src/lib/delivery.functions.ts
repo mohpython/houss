@@ -9,7 +9,7 @@ import { encodePolyline } from "@/lib/osmap";
  */
 export const autoRouteReservation = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),
@@ -50,7 +50,7 @@ export const autoRouteReservation = createServerFn({ method: "POST" })
  */
 export const quoteReservation = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),
@@ -91,7 +91,7 @@ export const quoteReservation = createServerFn({ method: "POST" })
  */
 export const createReservation = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),
@@ -134,7 +134,7 @@ export const createReservation = createServerFn({ method: "POST" })
  */
 export const assignCourier = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ reservationId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ reservationId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { prisma } = await import("@/server/db.server");
@@ -209,7 +209,7 @@ export const assignCourier = createServerFn({ method: "POST" })
 
 export const updateCourierPosition = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         lat: z.number().min(-90).max(90),
@@ -254,7 +254,7 @@ export const updateCourierPosition = createServerFn({ method: "POST" })
 
 export const updateDeliveryStatus = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         reservationId: z.string().uuid(),
@@ -293,7 +293,7 @@ export const updateDeliveryStatus = createServerFn({ method: "POST" })
 
 export const setCourierOnline = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         online: z.boolean(),
@@ -323,7 +323,7 @@ export const setCourierOnline = createServerFn({ method: "POST" })
 
 export const registerCourier = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         fullName: z.string().min(2).max(120),
@@ -356,7 +356,7 @@ export const registerCourier = createServerFn({ method: "POST" })
 
 export const approveCourier = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         courierId: z.string().uuid(),
@@ -397,7 +397,7 @@ export const approveCourier = createServerFn({ method: "POST" })
  */
 export const getDeliveryRoute = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         originLat: z.number(),
@@ -437,7 +437,7 @@ export const getDeliveryRoute = createServerFn({ method: "POST" })
 /** Admin: supprimer définitivement un livreur. */
 export const deleteCourier = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ courierId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ courierId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const { isAdmin } = await import("@/server/authz.server");

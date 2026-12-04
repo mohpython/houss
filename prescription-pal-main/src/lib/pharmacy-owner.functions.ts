@@ -44,7 +44,7 @@ export const listPharmaciesWithOwners = createServerFn({ method: "POST" })
 
 export const assignPharmacyOwner = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         pharmacyId: z.string().uuid(),
@@ -152,7 +152,7 @@ export const assignPharmacyOwner = createServerFn({ method: "POST" })
 
 export const unassignPharmacyOwner = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ pharmacyId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ pharmacyId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const { assertAdmin } = await import("@/server/authz.server");
@@ -209,7 +209,7 @@ export const unassignPharmacyOwner = createServerFn({ method: "POST" })
  */
 export const setPharmacyOrangeMerchantKey = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         pharmacyId: z.string().uuid(),

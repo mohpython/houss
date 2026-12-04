@@ -13,6 +13,7 @@ import {
   signInWithPassword,
   signOutSession,
   signUpWithEmail,
+  verifyEmail,
   verifyPhoneOtp,
 } from "@/lib/auth.functions";
 import {
@@ -145,6 +146,16 @@ export const auth = {
     const params = new URLSearchParams({ redirect: redirectPath });
     if (expectedEmail?.trim()) params.set("claimed_email", expectedEmail.trim());
     window.location.assign(`/api/auth/google?${params.toString()}`);
+  },
+
+  /** Vérifie un lien de confirmation d'email (rattache la pharmacie/praticien invité). */
+  async verifyEmail(token: string): Promise<Result<{ ok: boolean; claimed: boolean }>> {
+    try {
+      const data = await verifyEmail({ data: { token } });
+      return { data, error: null };
+    } catch (err) {
+      return { data: { ok: false, claimed: false }, error: asError(err) };
+    }
   },
 
   /** Enregistre une session reçue par redirection (connexion Google). */

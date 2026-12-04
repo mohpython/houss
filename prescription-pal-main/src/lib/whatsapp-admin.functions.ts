@@ -154,7 +154,7 @@ const keySchema = z.enum(TEMPLATE_KEYS.map((t) => t.key) as [TemplateKey, ...Tem
 /** Save a custom template; empty body resets to the built-in default. */
 export const saveWhatsappTemplate = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ key: keySchema, lang: z.enum(["fr", "en", "ar"]), body: z.string().max(2000) })
       .parse(input),

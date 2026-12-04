@@ -26,6 +26,12 @@ function clientIp(request: Request | undefined) {
   );
 }
 
+/** Envoie (ou journalise si SMTP absent) le lien de vérification d'email. */
+async function sendVerificationEmail(userId: string, email: string): Promise<void> {
+  const { sendEmailVerificationEmail } = await import("@/server/auth.server");
+  await sendEmailVerificationEmail(userId, email);
+}
+
 /** Méthodes de connexion disponibles (pour afficher/masquer les boutons). */
 export const getAuthConfig = createServerFn({ method: "GET" }).handler(async () => {
   const { env } = await import("@/server/env.server");
@@ -38,7 +44,7 @@ export const getAuthConfig = createServerFn({ method: "GET" }).handler(async () 
 });
 
 export const signUpWithEmail = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         email: emailSchema,
@@ -67,17 +73,42 @@ export const signUpWithEmail = createServerFn({ method: "POST" })
 
     // `emailVerified: false` : rien ne prouve encore que l'adresse est réelle.
     // Seul Google (qui a vérifié la boîte) marque le compte comme vérifié.
+    // On envoie un lien de vérification : c'est lui qui autorisera le
+    // rattachement d'une pharmacie / d'un praticien invité (voir claim).
     const userId = await createAccount({
       email: data.email,
       password: data.password,
       fullName: data.fullName,
       emailVerified: false,
     });
+    // L'échec d'envoi ne doit pas empêcher l'inscription.
+    await sendVerificationEmail(userId, data.email).catch((err) => {
+      console.error("[signup] envoi du lien de vérification", err);
+    });
     return createSession(userId, requestMeta(request));
   });
 
+/**
+ * Valide un lien de vérification d'email. Marque l'adresse comme prouvée puis
+ * tente de rattacher une pharmacie / un praticien pré-enregistré avec cet
+ * email. Le jeton est à usage unique et expire au bout de 24 h.
+ */
+export const verifyEmail = createServerFn({ method: "POST" })
+  .validator((input: unknown) =>
+    z.object({ token: z.string().trim().min(20).max(200) }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { consumeEmailVerification } = await import("@/server/auth.server");
+    const result = await consumeEmailVerification(data.token);
+    if (!result) return { ok: false as const, claimed: false };
+    return {
+      ok: true as const,
+      claimed: Boolean(result.claim.pharmacy_id || result.claim.practitioner_id),
+    };
+  });
+
 export const signInWithPassword = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         email: emailSchema,
@@ -135,7 +166,7 @@ export const signInWithPassword = createServerFn({ method: "POST" })
   });
 
 export const requestPhoneOtp = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ phone: phoneSchema, fullName: z.string().trim().max(120).optional() }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -187,7 +218,7 @@ export const requestPhoneOtp = createServerFn({ method: "POST" })
   });
 
 export const verifyPhoneOtp = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ phone: phoneSchema, code: z.string().regex(/^\d{6}$/) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -256,7 +287,7 @@ export const signOutSession = createServerFn({ method: "POST" })
   });
 
 export const requestPasswordReset = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ email: emailSchema }).parse(input))
+  .validator((input: unknown) => z.object({ email: emailSchema }).parse(input))
   .handler(async ({ data }) => {
     const { basePrisma } = await import("@/server/prisma-base.server");
     const { randomToken, sha256 } = await import("@/server/auth.server");
@@ -294,7 +325,7 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
   });
 
 export const resetPassword = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ token: z.string().min(20).max(200), password: passwordSchema }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -321,7 +352,7 @@ export const resetPassword = createServerFn({ method: "POST" })
 
 export const changePassword = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ currentPassword: z.string().max(200).optional(), password: passwordSchema })
       .parse(input),

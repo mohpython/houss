@@ -83,7 +83,7 @@ function categoryWhere(category: (typeof CATEGORIES)[number]): Prisma.audit_logs
  */
 export const listAuditLogs = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => inputSchema.parse(input ?? {}))
+  .validator((input: unknown) => inputSchema.parse(input ?? {}))
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const { assertAdmin } = await import("@/server/authz.server");

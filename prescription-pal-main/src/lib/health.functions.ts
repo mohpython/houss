@@ -27,7 +27,7 @@ export const listSpecialties = createServerFn({ method: "POST" })
 
 export const triageAndMatch = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         symptoms: z.string().min(5).max(2000),
@@ -38,7 +38,11 @@ export const triageAndMatch = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data }): Promise<{ triage: Triage; practitioners: MatchedPractitioner[] }> => {
+  .handler(async ({ data, context }): Promise<{ triage: Triage; practitioners: MatchedPractitioner[] }> => {
+    const { rateLimit } = await import("@/server/rate-limit.server");
+    // Le triage interroge un modèle de langage : on borne l'usage par compte.
+    rateLimit(`ai-triage:${context.userId}`, 30, 3600_000);
+
     const { triageSymptoms, findPractitionersCore } = await import("./health-core.server");
 
     const { prisma } = await import("@/server/db.server");
@@ -68,7 +72,7 @@ export const triageAndMatch = createServerFn({ method: "POST" })
 
 export const searchPractitioners = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         specialtyCode: z.string().nullable().optional(),
@@ -92,7 +96,7 @@ export const searchPractitioners = createServerFn({ method: "POST" })
 
 export const requestAppointment = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         practitionerId: z.string().uuid(),

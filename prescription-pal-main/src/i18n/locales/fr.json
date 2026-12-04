@@ -181,7 +181,12 @@
     "newPassword": "Nouveau mot de passe",
     "resetSave": "Enregistrer le mot de passe",
     "resetDone": "Mot de passe modifié. Vous êtes connecté.",
-    "resetInvalid": "Lien invalide ou expiré."
+    "resetInvalid": "Lien invalide ou expiré.",
+    "verifyTitle": "Vérification de l'email",
+    "verifyDone": "Adresse email vérifiée. Votre compte est maintenant activé.",
+    "verifyInvalid": "Lien de vérification invalide ou expiré.",
+    "verifyMissing": "Lien de vérification manquant.",
+    "verifyContinue": "Continuer vers mon espace"
   },
   "home": {
     "greeting": "Bonjour",

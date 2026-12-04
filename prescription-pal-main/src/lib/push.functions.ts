@@ -29,7 +29,7 @@ export const getPushWebConfig = createServerFn({ method: "GET" }).handler(async 
 
 export const registerDeviceToken = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         token: z.string().min(20).max(4096),
@@ -78,7 +78,7 @@ export const registerDeviceToken = createServerFn({ method: "POST" })
 
 export const unregisterDeviceToken = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input) => z.object({ token: z.string().min(20).max(4096) }).parse(input))
+  .validator((input) => z.object({ token: z.string().min(20).max(4096) }).parse(input))
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     await prisma.device_tokens.deleteMany({

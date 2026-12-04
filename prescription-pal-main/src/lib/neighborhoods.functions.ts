@@ -14,7 +14,7 @@ export type Neighborhood = {
 /** Active neighborhoods (quartiers) available as delivery destinations. */
 export const listNeighborhoods = createServerFn({ method: "GET" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ includeInactive: z.boolean().optional() })
       .optional()
@@ -35,7 +35,7 @@ export const listNeighborhoods = createServerFn({ method: "GET" })
 
 export const upsertNeighborhood = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         id: z.string().uuid().optional(),
@@ -89,7 +89,7 @@ export const upsertNeighborhood = createServerFn({ method: "POST" })
 
 export const toggleNeighborhood = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ id: z.string().uuid(), is_active: z.boolean() }).parse(input),
   )
   .handler(async ({ data, context }) => {

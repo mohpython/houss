@@ -150,9 +150,13 @@ async function loadPractitioner(userId: string): Promise<PractitionerRow | null>
   if (byUser) return byUser;
 
   // Rattachement d'un praticien invité par un administrateur (même e-mail).
-  const user = await prisma.users.findUnique({ where: { id: userId }, select: { email: true } });
-  const email = (user?.email ?? "").trim().toLowerCase();
-  if (!email) return null;
+  const user = await prisma.users.findUnique({
+    where: { id: userId },
+    select: { email: true, email_verified_at: true },
+  });
+  // Le rattachement par email n'est autorisé qu'une fois l'adresse prouvée.
+  if (!user?.email || !user.email_verified_at) return null;
+  const email = user.email.trim().toLowerCase();
   const invited = (await prisma.practitioners.findFirst({
     where: { user_id: null, claim_email: { equals: email, mode: "insensitive" } },
     select: { ...PRACTITIONER_SELECT, claim_email: true },
@@ -260,7 +264,7 @@ export const getDoctorSession = createServerFn({ method: "GET" })
  */
 export const recordDoctorAccessDenied = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         access: z.enum(["missing", "pending", "rejected", "not_doctor"]),
@@ -357,7 +361,7 @@ export type PatientSearchResult = {
 
 export const searchDoctorPatients = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ query: z.string().trim().min(2).max(120) }).parse(input),
   )
   .handler(async ({ data, context }): Promise<PatientSearchResult[]> => {
@@ -481,7 +485,7 @@ export const listDoctorPatients = createServerFn({ method: "GET" })
 
 export const getPatientForDoctor = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ patientId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ patientId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const doctor = await requireApprovedDoctor(context.userId);
     const { prisma } = await import("@/server/db.server");
@@ -542,7 +546,7 @@ export const getPatientForDoctor = createServerFn({ method: "POST" })
 
 export const listDoctorPrescriptions = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         status: z
@@ -594,7 +598,7 @@ export const listDoctorPrescriptions = createServerFn({ method: "POST" })
 
 export const getDoctorPrescription = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const doctor = await requireApprovedDoctor(context.userId);
     const { prisma } = await import("@/server/db.server");
@@ -628,7 +632,7 @@ export const getDoctorPrescription = createServerFn({ method: "POST" })
 
 export const saveDoctorPrescription = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => RX_INPUT.parse(input))
+  .validator((input: unknown) => RX_INPUT.parse(input))
   .handler(async ({ data, context }) => {
     const doctor = await requireApprovedDoctor(context.userId);
     const { prisma } = await import("@/server/db.server");
@@ -800,7 +804,7 @@ async function ensurePdf(rx: Awaited<ReturnType<typeof loadOwnedRx>>, force = fa
 
 export const getDoctorPrescriptionPdf = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ id: z.string().uuid(), regenerate: z.boolean().optional().default(false) })
       .parse(input),
@@ -815,7 +819,7 @@ export const getDoctorPrescriptionPdf = createServerFn({ method: "POST" })
 
 export const signDoctorPrescription = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -868,7 +872,7 @@ export const signDoctorPrescription = createServerFn({ method: "POST" })
 
 export const sendDoctorPrescription = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const doctor = await requireApprovedDoctor(context.userId);
     const { prisma } = await import("@/server/db.server");
@@ -952,7 +956,7 @@ export const sendDoctorPrescription = createServerFn({ method: "POST" })
 
 export const cancelDoctorPrescription = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ id: z.string().uuid(), reason: z.string().trim().max(500).optional() }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -993,7 +997,7 @@ export const cancelDoctorPrescription = createServerFn({ method: "POST" })
 
 export const amendDoctorPrescription = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const doctor = await requireApprovedDoctor(context.userId);
     const { prisma } = await import("@/server/db.server");
@@ -1061,7 +1065,7 @@ export const amendDoctorPrescription = createServerFn({ method: "POST" })
 
 export const recordDoctorPrescriptionEvent = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -1094,7 +1098,7 @@ export const listDoctorTemplates = createServerFn({ method: "GET" })
 
 export const saveDoctorTemplate = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         id: z.string().uuid().optional(),
@@ -1131,7 +1135,7 @@ export const saveDoctorTemplate = createServerFn({ method: "POST" })
 
 export const deleteDoctorTemplate = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const doctor = await requireApprovedDoctor(context.userId);
     const { prisma } = await import("@/server/db.server");
@@ -1147,7 +1151,7 @@ export const deleteDoctorTemplate = createServerFn({ method: "POST" })
 
 export const updateDoctorSettings = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         fullName: z.string().trim().min(2).max(120),
@@ -1252,7 +1256,7 @@ export type PublicVerification = {
 };
 
 export const verifyDoctorPrescription = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ token: z.string().trim().min(8).max(120) }).parse(input),
   )
   .handler(async ({ data }): Promise<PublicVerification> => {

@@ -65,7 +65,7 @@ export const listMyPharmacies = createServerFn({ method: "POST" })
 /** Statuts des commandes visibles des pharmacies demandées (pour les compteurs). */
 export const listPharmacyReservationStatuses = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ pharmacyIds: z.array(z.string().uuid()).max(100) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -102,7 +102,7 @@ export const getPharmacyOnboardingStatus = createServerFn({ method: "POST" })
 /** Demande d'inscription d'une pharmacie (statut « pending »). */
 export const createPharmacyApplication = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         name: z.string().trim().min(1).max(200),
@@ -166,7 +166,7 @@ export const createPharmacyApplication = createServerFn({ method: "POST" })
 
 export const listPharmacyInventory = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ pharmacyId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ pharmacyId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await assertCanReadPharmacy(context.userId, data.pharmacyId);
     const { prisma } = await import("@/server/db.server");
@@ -189,7 +189,7 @@ export const listPharmacyInventory = createServerFn({ method: "POST" })
 /** Ajoute (ou remplace) un médicament dans le stock d'une pharmacie. */
 export const upsertInventoryItem = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         pharmacyId: z.string().uuid(),
@@ -262,7 +262,7 @@ async function loadInventoryRowForWrite(userId: string, id: string) {
 
 export const updateInventoryItem = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -287,7 +287,7 @@ export const updateInventoryItem = createServerFn({ method: "POST" })
 
 export const deleteInventoryItem = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const row = await loadInventoryRowForWrite(context.userId, data.id);
     if (!row) return { ok: true };
@@ -302,7 +302,7 @@ export const deleteInventoryItem = createServerFn({ method: "POST" })
 
 export const listPharmacyReservations = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ pharmacyId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ pharmacyId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { prisma } = await import("@/server/db.server");
     const { createSignedUrl } = await import("@/server/storage.server");

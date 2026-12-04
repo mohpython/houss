@@ -81,7 +81,7 @@ export const listPractitionersAdmin = createServerFn({ method: "POST" })
 /** Comptes existants que l'administrateur peut promouvoir au rôle médecin. */
 export const listUsersForDoctorRoleAdmin = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ query: z.string().trim().min(1).max(120) }).parse(input),
   )
   .handler(async ({ data, context }): Promise<AdminRoleUserRow[]> => {
@@ -126,7 +126,7 @@ export const listUsersForDoctorRoleAdmin = createServerFn({ method: "POST" })
  */
 export const assignDoctorRoleAdmin = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         userId: z.string().uuid(),
@@ -236,7 +236,7 @@ export const assignDoctorRoleAdmin = createServerFn({ method: "POST" })
 /** Retire le rôle médecin et suspend l'accès à la rédaction d'ordonnances. */
 export const revokeDoctorRoleAdmin = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ userId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ userId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await assertCallerIsAdmin(context.userId);
     const { prisma } = await import("@/server/db.server");
@@ -293,7 +293,7 @@ const PractitionerInput = z.object({
 
 export const upsertPractitioner = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => PractitionerInput.parse(input))
+  .validator((input: unknown) => PractitionerInput.parse(input))
   .handler(async ({ data, context }): Promise<{ id: string }> => {
     await assertCallerIsAdmin(context.userId);
     const { prisma } = await import("@/server/db.server");
@@ -355,7 +355,7 @@ async function linkExistingUser(
 
 export const setPractitionerStatus = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -398,7 +398,7 @@ export const setPractitionerStatus = createServerFn({ method: "POST" })
 
 export const deletePractitioner = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await assertCallerIsAdmin(context.userId);
     const { prisma } = await import("@/server/db.server");

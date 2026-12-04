@@ -27,7 +27,7 @@ export const listAdmins = createServerFn({ method: "POST" })
 
 export const manageAdminRole = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         email: z.string().trim().toLowerCase().email().max(255),

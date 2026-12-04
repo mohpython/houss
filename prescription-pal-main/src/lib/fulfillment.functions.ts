@@ -8,7 +8,7 @@ const MAX_ATTEMPTS = 10;
 /** Patient chooses home delivery or pharmacy pickup (pickup removes the delivery fee). */
 export const setFulfillmentMethod = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         reservationId: z.string().uuid(),
@@ -142,7 +142,7 @@ async function verifyCode(userId: string, reservationId: string, code: string, s
 /** Pharmacy validates the code given by the courier (or by the patient on pickup). */
 export const verifyPickupCode = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ reservationId: z.string().uuid(), code: z.string().trim().min(4).max(10) })
       .parse(input),
@@ -154,7 +154,7 @@ export const verifyPickupCode = createServerFn({ method: "POST" })
 /** Courier validates the code given by the patient on delivery. */
 export const verifyReceiptCode = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ reservationId: z.string().uuid(), code: z.string().trim().min(4).max(10) })
       .parse(input),

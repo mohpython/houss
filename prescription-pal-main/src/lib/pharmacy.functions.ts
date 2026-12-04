@@ -97,10 +97,11 @@ const INVENTORY_SELECT = {
 
 export const extractPrescription = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ prescriptionId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ prescriptionId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { prisma } = await import("@/server/db.server");
+    const { rateLimit } = await import("@/server/rate-limit.server");
 
     const rx = await prisma.prescriptions.findFirst({
       where: { id: data.prescriptionId, patient_id: userId },
@@ -108,13 +109,17 @@ export const extractPrescription = createServerFn({ method: "POST" })
     });
     if (!rx) throw new Error("Ordonnance introuvable");
 
+    // Chaque extraction appelle un modèle de vision payant : on borne l'usage
+    // par compte pour éviter les abus de coût.
+    rateLimit(`ai-rx-extract:${userId}`, 30, 3600_000);
+
     const { extractPrescriptionCore } = await import("./rx-core.server");
     return extractPrescriptionCore(userId, data.prescriptionId);
   });
 
 export const findNearbyPharmacies = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),
@@ -206,7 +211,7 @@ type PlaceResult = {
 
 export const findNearbyPharmaciesPlaces = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),
@@ -403,7 +408,7 @@ function haversine(lat1: number, lon1: number, lat2: number, lon2: number) {
 
 export const createReservation = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         prescriptionId: z.string().uuid(),
@@ -527,7 +532,7 @@ export const createReservation = createServerFn({ method: "POST" })
 
 export const respondToReservation = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         reservationId: z.string().uuid(),
@@ -564,7 +569,7 @@ export const respondToReservation = createServerFn({ method: "POST" })
 
 export const approvePharmacy = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         pharmacyId: z.string().uuid(),
@@ -611,7 +616,7 @@ async function requireAdmin(userId: string) {
 
 export const searchPlacesPharmaciesAdmin = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) => z.object({ query: z.string().min(2).max(200) }).parse(input))
+  .validator((input: unknown) => z.object({ query: z.string().min(2).max(200) }).parse(input))
   .handler(async ({ data, context }) => {
     const { userId } = context;
     await requireAdmin(userId);
@@ -681,7 +686,7 @@ export const searchPlacesPharmaciesAdmin = createServerFn({ method: "POST" })
 
 export const registerPlacePharmacyAdmin = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         placeId: z.string().min(1),
@@ -740,7 +745,7 @@ export const registerPlacePharmacyAdmin = createServerFn({ method: "POST" })
 /** Géocodage d'une adresse en lat/lng via Nominatim (OpenStreetMap, sans clé). */
 export const geocodeAddress = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ address: z.string().min(3).max(300) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -752,7 +757,7 @@ export const geocodeAddress = createServerFn({ method: "POST" })
 /** Admin : enregistrer une pharmacie en saisie manuelle (géocodée via Nominatim, best effort). */
 export const registerManualPharmacyAdmin = createServerFn({ method: "POST" })
   .middleware([requireAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         name: z.string().min(1).max(200),
