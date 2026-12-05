@@ -1,7 +1,7 @@
 /**
  * Envoi des codes de connexion (SMS / WhatsApp) et des e-mails transactionnels.
  */
-import nodemailer from "nodemailer";
+import { createTransport, type Transporter } from "nodemailer";
 import { env } from "./env.server";
 import { whatsappConfigured } from "@/lib/whatsapp.server";
 
@@ -88,12 +88,12 @@ export async function sendOtp(phone: string, code: string, appHash?: string): Pr
 // E-mail (SMTP)
 // ============================================================================
 
-let transport: nodemailer.Transporter | null = null;
+let transport: Transporter | null = null;
 
 function mailer() {
   if (!env.smtpConfigured) return null;
   if (!transport) {
-    transport = nodemailer.createTransport({
+    transport = createTransport({
       host: env.smtpHost,
       port: env.smtpPort,
       secure: env.smtpPort === 465,
