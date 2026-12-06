@@ -40,7 +40,7 @@ fi
 echo "--- 4. Preparation dans $STAGE ---"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
-tar -xzf "$TAR" -C "$STAGE" --exclude=./storage
+tar -xzf "$TAR" -C "$STAGE" --exclude=./node_modules --exclude=./.output --exclude=./.git --exclude=./.tanstack --exclude=./.lovable --exclude=./docs --exclude=./deploy --exclude=./build
 cp -a /tmp/saha.env.keep "$STAGE/.env"
 rm -rf "$STAGE/storage"
 if [ -d "$BAK.storage" ]; then

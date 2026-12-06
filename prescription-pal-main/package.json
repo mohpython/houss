@@ -134,5 +134,12 @@
   },
   "prisma": {
     "seed": "tsx --env-file-if-exists=.env prisma/seed.ts"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@capacitor/cli": {
+      "tar": "^8.0.2",
+      "glob": "^14.0.6"
+    }
   }
 }
