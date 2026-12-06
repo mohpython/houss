@@ -435,8 +435,13 @@ export function friendlyAiError(err: unknown): Error {
     if (msg.includes("No output generated") || msg.includes("NoObjectGeneratedError") || msg.includes("could not generate")) {
       return new Error("L'IA n'a pas pu générer de résultat. Réessayez avec une photo plus nette ou reformatez l'ordonnance.");
     }
-    if (msg.includes("This request requires more credits") || msg.includes("insufficient credits")) {
-      return new Error("Crédits OpenRouter insuffisants. Rechargez votre compte ou réduisez l'usage.");
+    if (
+      msg.includes("This request requires more credits") ||
+      msg.includes("insufficient credits") ||
+      msg.includes("maximum cost exceeds your available credits") ||
+      msg.includes("exceeds your available credits")
+    ) {
+      return new Error("Crédits IA insuffisants sur le fournisseur configuré (OpenRouter). Rechargez le compte ou changez AI_API_KEY/AI_MODEL dans .env.");
     }
     return err;
   }
