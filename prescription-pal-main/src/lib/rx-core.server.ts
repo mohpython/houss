@@ -322,12 +322,9 @@ export async function runPrescriptionVisionAi(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       messages: [{ role: "user", content: userContent as any }],
       output: Output.object({ schema: ExtractionSchema }),
-      // Sortie bornée : sans plafond, le fournisseur réserve la fenêtre maximale
-      // du modèle (65536 tokens) et OpenRouter refuse la requête dès que le solde
-      // ne couvre pas cette réservation (« This request requires more credits »).
-      // 2048 suffit largement pour la liste de médicaments et passe même avec un
-      // solde OpenRouter réduit.
-      maxOutputTokens: 2048,
+      // Gemini 4 reasoning models use tokens for internal reasoning before
+      // producing JSON. Keep a generous cap so structured output is not cut off.
+      maxOutputTokens: 8192,
       // Les 429 (quota Google saturé en rafale de tests) sont transitoires :
       // on insiste avec backoff exponentiel au lieu d'échouer après 3 essais
       // rapprochés (« Failed after 3 attempt ... Too many Request »).
