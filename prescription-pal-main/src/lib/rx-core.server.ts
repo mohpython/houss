@@ -106,6 +106,31 @@ Extraction rules (only when is_prescription=true):
 - Language may be French, English, or Arabic — keep values in the original language.
 - Output ONLY the JSON object, no markdown, no commentary.
 
+TRAINING EXAMPLES — handwritten line → how to fill the fields (follow the same logic):
+- "Doli 500 1cp x3/j 5j" → name "Doliprane", strength "500mg", dosage "1 comprimé 3 fois par jour", duration "5 jours", quantity null.
+- "Amoxi sel 500 1 gél x2/j 7j" → name "Amoxicilline", strength "500mg", dosage "1 gélule 2 fois par jour", duration "7 jours", quantity null.
+- "Para 500 sirop 1 c.à.s x3/j 3j" → name "Paracétamol", strength "500mg/5ml", dosage "1 cuillère à soupe 3 fois par jour", duration "3 jours", quantity null.
+- "Cipro 500 1cp matin et soir pdt 5j" → name "Ciprofloxacine", strength "500mg", dosage "1 comprimé matin et soir", duration "5 jours", quantity null.
+- "Genta collyre 1 goutte x4/j 7j" → name "Gentamicine", strength null, instructions "Collyre : 1 goutte 4 fois par jour", duration "7 jours", quantity null.
+- "Ceftri 1g IM 1 amp/j 3j" → name "Ceftriaxone", strength "1g", dosage "1 ampoule par jour", instructions "Voie IM", duration "3 jours", quantity null.
+- "3 pl Doliprane 500" → name "Doliprane", strength "500mg", quantity "3 plaquettes".
+The examples show the LOGIC (separate name/strength/posology). NEVER copy a medicine or a quantity that is not written on the actual document.
+
+Posology analysis (fill only what is written):
+- Frequency: "x3/j", "3 fois par jour", "matin midi soir", "matin et soir", "toutes les 8h" → "dosage".
+- Duration: "5j", "7 jours", "pdt 1 semaine", "1 mois" → "duration".
+- Route / usage: "IM", "IV", "per os", "collyre", "1 goutte", "en application", "sirop" → "instructions" (never in "name").
+- Quantity: "3 pl", "2 boîtes", "1 fl", "1 tube", "1 amp" → "quantity"; do NOT invent a box count when nothing is written.
+- If posology is absent, set dosage/duration/instructions to null — never guess.
+
+Final self-check (silent, before answering):
+1. Every name is readable, in normal capitalisation, without dosage/form words.
+2. Abbreviations are expanded and spelling follows the catalog list when present.
+3. Strength is separate from name ("500mg", "1g", "0,3%", "500mg/5ml").
+4. A repeated medicine appears once (keep the highest quantity/duration).
+5. Red-cross rule applied exactly as described.
+6. No invented medicine, no invented quantity, no invented posology.
+
 Medicines rules (CRITICAL — avoid inventing medicines):
 - List ONLY the medicines that are actually written on the prescription.
 - NEVER invent, guess, complete or add a medicine that is not visibly written on the document. Do not substitute a medicine from memory or from the catalogue for one that is absent.
