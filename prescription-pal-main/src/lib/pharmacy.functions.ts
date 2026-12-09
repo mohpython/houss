@@ -92,7 +92,7 @@ const INVENTORY_SELECT = {
   pharmacy_id: true,
   stock_qty: true,
   price: true,
-  medicines: { select: { id: true, normalized_name: true, generic_name: true } },
+  medicines: { select: { id: true, normalized_name: true, generic_name: true, strength: true } },
 } as const;
 
 export const extractPrescription = createServerFn({ method: "POST" })

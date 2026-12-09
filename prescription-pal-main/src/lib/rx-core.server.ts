@@ -12,6 +12,7 @@ import { readObject } from "@/server/storage.server";
 import { visionModel } from "@/server/ai.server";
 import { toDateOnly } from "@/server/serialize";
 import {
+  ABBREVIATION_HINT,
   bestCatalogMatch,
   catalogHint,
   linkPrescriptionItemsToCatalog,
@@ -112,6 +113,11 @@ Medicines rules (CRITICAL — avoid inventing medicines):
 - Every value in "medicines" must come from the document. When in doubt, omit the medicine rather than guessing.
 - "name" must be the medicine as written (normalized). Put dosage / posology in "dosage" / "instructions" — never in "name".
 - A same medicine repeated on one prescription is ONE line: keep the highest quantity / dosage.
+
+Case, spelling & abbreviations (CRITICAL — same medicine must never be missed):
+- Medicine names are CASE-INSENSITIVE: "DOLIPRANE", "Doliprane", "doliprane" are the SAME product. Always write the name with normal capitalisation ("Doliprane", "Paracétamol"), never in random case.
+- Expand handwritten abbreviations / shortcuts to the full medicine name in "name": "Doli" → "Doliprane", "Para" → "Paracétamol", "Amox"/"Amoxi"/"Amoxisel" → "Amoxicilline", "Ibu" → "Ibuprofène", "Cipro" → "Ciprofloxacine", "Genta" → "Gentamicine", "Tobra" → "Tobramycine", "Metro"/"Flagyl" → "Métronidazole", "Doxy" → "Doxycycline", "Azithro" → "Azithromycine", "Ceftri"/"Rocéphine" → "Ceftriaxone", "Cotrim" → "Cotrimoxazole", "Omép"/"Mopral" → "Oméprazole", "Vit" → "Vitamine", "Fol" → "Acide folique".
+- When the catalog list below contains the expanded name, write EXACTLY the catalog spelling (same letters, same accents); the stock search is case-insensitive but the catalog name is the reference.
 
 Diagnostics rules (ALWAYS fill, they help a human reviewer):
 - "unreadable_zones": list every area you could not read with certainty (empty array if all is clear). Be concrete and localized.
@@ -267,7 +273,9 @@ export async function runPrescriptionVisionAi(
 
   // Les corrections validées sont ajoutées au prompt : le modèle écrit
   // directement le nom exact au lieu de répéter une ancienne erreur.
-  const learnedHint = correctionsPromptHint(learned);
+  const learnedHint =
+    correctionsPromptHint(learned) +
+    `\n\nCommon handwritten abbreviations (same medicine, case-insensitive; expand them in "name"): ${ABBREVIATION_HINT}`;
 
   const userContent: Array<Record<string, unknown>> = [
     {
@@ -376,7 +384,7 @@ export async function runPrescriptionVisionAi(
     for (const m of output.medicines) {
       const name = (m?.name ?? "").trim();
       if (!name) continue; // ligne vide ou inventée sans nom lisible -> on ignore
-      const med = catalogList ? bestCatalogMatch(name, catalogList) : null;
+      const med = catalogList ? bestCatalogMatch(name, catalogList, m.strength) : null;
       if (med) {
         const canonical = med.generic_name || med.normalized_name;
         if (canonical && canonical.toLowerCase() !== name.toLowerCase()) m.name = canonical;
@@ -546,7 +554,7 @@ export async function extractPrescriptionCore(
         })),
       });
       // Link each line to the catalog once: later searches become deterministic.
-      await linkPrescriptionItemsToCatalog(rx.id);
+      await linkPrescriptionItemsToCatalog(rx.id, { learn: true });
     }
 
     await prisma.audit_logs.create({

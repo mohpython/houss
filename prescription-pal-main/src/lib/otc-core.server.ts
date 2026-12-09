@@ -22,6 +22,8 @@ const SYSTEM_PROMPT = `Tu es un pharmacien malien expert en identification de m�
 
 Règles:
 - Lis le nom commercial principal EXACTEMENT tel qu'imprimé (ex: "Doliprane", "Efferalgan", "Amoxisel", "Coartem").
+- Le nom est insensible à la casse : "DOLIPRANE", "Doliprane" et "doliprane" sont le même médicament. Écris-le avec une capitalisation normale, jamais tout en majuscules.
+- Développe les abréviations courantes : "Doli" → "Doliprane", "Para" → "Paracétamol", "Amox" → "Amoxicilline", "Ibu" → "Ibuprofène", "Cipro" → "Ciprofloxacine".
 - Ajoute le dosage s'il est visible (ex: "500mg", "1g", "250mg/5ml").
 - Si plusieurs boîtes différentes sont visibles, retourne une entrée par médicament (max 10).
 - N'invente jamais un nom: si le texte est illisible, baisse la confiance (<50) ou omets l'entrée.
@@ -53,7 +55,7 @@ export async function extractOtcFromImage(dataUrl: string) {
       messages: [{ role: "user", content: userContent as any }],
       output: Output.object({ schema: OtcSchema }),
       // Sortie bornée (cf. rx-core) : évite la réservation de la fenêtre max.
-      maxOutputTokens: 2048,
+      maxOutputTokens: 8192,
     }));
   } catch (err) {
     if (!NoObjectGeneratedError.isInstance(err)) throw err;
@@ -63,7 +65,7 @@ export async function extractOtcFromImage(dataUrl: string) {
       system: SYSTEM_PROMPT,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       messages: [{ role: "user", content: userContent as any }],
-      maxOutputTokens: 2048,
+      maxOutputTokens: 8192,
     });
     const json = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
     try {

@@ -15,7 +15,7 @@
  * réentraînement : c'est un apprentissage par corrections validées.
  */
 import { prisma } from "@/server/db.server";
-import { diceSimilarity, normalizeMedName } from "./medicine-match.server";
+import { abbrevMatch, diceSimilarity, normalizeMedName } from "./medicine-match.server";
 
 export type LearnedCorrection = {
   raw_name: string;
@@ -87,14 +87,16 @@ export function applyLearnedCorrections<T extends { name: string }>(
     let corrected = exact.get(key)?.name;
 
     if (!corrected) {
-      // Variante OCR très proche uniquement (une lettre mal lue), jamais un nom
-      // simplement ressemblant : au-delà du seuil on préfère ne rien changer.
+      // Variante OCR très proche (une lettre mal lue) ou abréviation
+      // (« doli », « para », « amox ») : jamais un nom simplement ressemblant.
       let best: { score: number; name: string; hits: number } | null = null;
       for (const c of usable) {
         const ck = learningKey(c.raw_name);
         if (!ck) continue;
-        const score = diceSimilarity(key, ck);
-        if (score < 0.9) continue;
+        const dice = diceSimilarity(key, ck);
+        const prefix = abbrevMatch(key, ck);
+        if (dice < 0.9 && !prefix) continue;
+        const score = prefix ? Math.max(dice, 0.9) : dice;
         const candidate = cleanName(c.corrected_name);
         if (!best || score > best.score || (score === best.score && c.hits > best.hits)) {
           best = { score, name: candidate, hits: c.hits };
@@ -115,7 +117,7 @@ export function applyLearnedCorrections<T extends { name: string }>(
 export async function recordMedicineCorrection(opts: {
   raw: string;
   corrected: string;
-  source: "admin" | "patient" | "pharmacy";
+  source: "admin" | "patient" | "pharmacy" | "catalog";
   userId?: string | null;
 }): Promise<void> {
   const rawKey = learningKey(opts.raw);

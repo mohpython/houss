@@ -1642,17 +1642,14 @@ async function pharmacyInventoryUpsert(ctx: Ctx) {
   if (!pharmacyId) throw new ForbiddenError("Aucune pharmacie rattachée à ce compte");
   await assertPharmacyMemberOrAdmin(userId, pharmacyId);
 
-  // Minuscules sans accent : correspond aux `normalized_name` du catalogue.
-  const normalized = data.name
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+  // Casse / accents / abréviations / dosage : on retrouve le catalogue existant
+  // (« DOLI 500 », « doliprane 500 mg » → Doliprane) au lieu de refuser la ligne.
+  const { findCatalogEntry, canonicalMedicineName } = await import(
+    "@/lib/medicine-match.server"
+  );
+  const { learningKey, recordMedicineCorrection } = await import("@/lib/rx-learning.server");
   const strengthVal = data.strength.trim();
-  const existing = await prisma.medicines.findFirst({
-    where: { normalized_name: normalized, ...(strengthVal ? { strength: strengthVal } : {}) },
-    select: { id: true },
-  });
+  const existing = await findCatalogEntry(data.name, strengthVal);
   let medId = existing?.id;
   if (!medId) {
     // Le catalogue des médicaments n'est modifiable que par les admins.
@@ -1663,13 +1660,20 @@ async function pharmacyInventoryUpsert(ctx: Ctx) {
     }
     const med = await prisma.medicines.create({
       data: {
-        normalized_name: normalized,
+        normalized_name: canonicalMedicineName(data.name),
         generic_name: data.generic || null,
         strength: data.strength || null,
       },
       select: { id: true },
     });
     medId = med.id;
+  } else if (existing && learningKey(data.name) !== learningKey(existing.normalized_name)) {
+    await recordMedicineCorrection({
+      raw: data.name,
+      corrected: existing.generic_name || existing.normalized_name,
+      source: "pharmacy",
+      userId,
+    });
   }
 
   await prisma.inventory.upsert({

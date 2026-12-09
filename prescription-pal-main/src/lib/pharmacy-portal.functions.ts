@@ -205,17 +205,13 @@ export const upsertInventoryItem = createServerFn({ method: "POST" })
     const { prisma } = await import("@/server/db.server");
     const { assertPharmacyMemberOrAdmin, isAdmin } = await import("@/server/authz.server");
     await assertPharmacyMemberOrAdmin(context.userId, data.pharmacyId);
+    const { findCatalogEntry, canonicalMedicineName } = await import("./medicine-match.server");
+    const { learningKey, recordMedicineCorrection } = await import("./rx-learning.server");
 
-    // Minuscules sans accent : correspond aux `normalized_name` du catalogue.
-    const normalized = data.name
-      .trim()
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-    const existing = await prisma.medicines.findFirst({
-      where: { normalized_name: normalized, strength: data.strength || "" },
-      select: { id: true },
-    });
+    // Casse / accents / abréviations / dosage : on retrouve le catalogue existant
+    // (« DOLI 500 », « doliprane 500 mg » → Doliprane) au lieu de refuser la
+    // ligne et de laisser le médicament absent du stock.
+    const existing = await findCatalogEntry(data.name, data.strength);
     let medId = existing?.id;
     if (!medId) {
       // Le catalogue des médicaments n'est modifiable que par les admins.
@@ -226,13 +222,22 @@ export const upsertInventoryItem = createServerFn({ method: "POST" })
       }
       const med = await prisma.medicines.create({
         data: {
-          normalized_name: normalized,
+          normalized_name: canonicalMedicineName(data.name),
           generic_name: data.generic || null,
           strength: data.strength || null,
         },
         select: { id: true },
       });
       medId = med.id;
+    } else if (existing && learningKey(data.name) !== learningKey(existing.normalized_name)) {
+      // Apprentissage : la graphie saisie par la pharmacie est reliée au nom
+      // exact du catalogue, réutilisé pour les prochaines lectures IA.
+      await recordMedicineCorrection({
+        raw: data.name,
+        corrected: existing.generic_name || existing.normalized_name,
+        source: "pharmacy",
+        userId: context.userId,
+      });
     }
 
     await prisma.inventory.upsert({

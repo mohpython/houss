@@ -222,7 +222,7 @@ export async function quotePharmaciesCore(input: QuoteInput): Promise<QuoteResul
       pharmacy_id: true,
       stock_qty: true,
       price: true,
-      medicines: { select: { id: true, normalized_name: true, generic_name: true } },
+      medicines: { select: { id: true, normalized_name: true, generic_name: true, strength: true } },
     },
   });
   const invLines = inv as unknown as Array<InventoryLine & { pharmacy_id: string }>;
