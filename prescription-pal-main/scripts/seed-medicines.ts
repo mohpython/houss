@@ -12,8 +12,12 @@
  *   node_modules\.bin\tsx.cmd --env-file-if-exists=.env scripts/seed-medicines.ts
  */
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { EXTRA_CATALOG, ML_CATALOG, type CatalogRow } from "./catalog-ml";
 
-const prisma = new PrismaClient();
+// Prisma 7 exige un driver adapter (comme src/server/prisma-base.server.ts).
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter });
 
 /** [normalized_name, generic_name, strength, form] */
 type Med = [string, string | null, string | null, string];
@@ -261,6 +265,23 @@ const CATALOG: Med[] = [
   ["eau oxygene", null, "10 vol", "solution"],
 ];
 
+/**
+ * Catalogue complet : catalogue historique + liste M&L Pharmaceutique +
+ * marques/génériques courants. Dédupliqué sur (nom, dosage, forme) pour rester
+ * idempotent et éviter les doublons quand deux sources se recouvrent.
+ */
+const ALL_CATALOG: Med[] = (() => {
+  const seen = new Set<string>();
+  const out: Med[] = [];
+  for (const row of [...CATALOG, ...ML_CATALOG, ...EXTRA_CATALOG] as CatalogRow[]) {
+    const key = `${row[0]}|${row[2] ?? ""}|${row[3]}`.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(row);
+  }
+  return out;
+})();
+
 /** Prix FCFA crédibles par forme (arrondis à 50). */
 const PRICE_BY_FORM: Record<string, number[]> = {
   cp: [250, 500, 750, 1000, 1250, 1500, 1750, 2000],
@@ -289,20 +310,18 @@ function seeded(seed: number): number {
 }
 
 async function main() {
-  const pharmacy = await prisma.pharmacies.findFirst({
-    where: { license_number: "ML-PH-DEMO-1" },
-    select: { id: true, name: true },
-  });
-  if (!pharmacy) {
-    throw new Error("Pharmacie démo introuvable (license_number = ML-PH-DEMO-1).");
-  }
-
   // --- 1. Catalogue : uniquement les lignes manquantes ----------------------
+  // La clé inclut le dosage ET la forme : deux présentations différentes du
+  // même médicament (comprimé 500 mg / sirop 250 mg/5 ml) coexistent.
   const existing = await prisma.medicines.findMany({
-    select: { normalized_name: true, strength: true },
+    select: { normalized_name: true, strength: true, form: true },
   });
-  const have = new Set(existing.map((m) => `${m.normalized_name}|${m.strength ?? ""}`));
-  const missing = CATALOG.filter(([name, , strength]) => !have.has(`${name}|${strength ?? ""}`));
+  const have = new Set(
+    existing.map((m) => `${m.normalized_name}|${m.strength ?? ""}|${m.form ?? ""}`.toLowerCase()),
+  );
+  const missing = ALL_CATALOG.filter(
+    ([name, , strength, form]) => !have.has(`${name}|${strength ?? ""}|${form}`.toLowerCase()),
+  );
   if (missing.length > 0) {
     await prisma.medicines.createMany({
       data: missing.map(([normalized_name, generic_name, strength, form]) => ({
@@ -314,55 +333,77 @@ async function main() {
     });
   }
 
-  // --- 2. Ids du catalogue --------------------------------------------------
-  const all = await prisma.medicines.findMany({
-    select: { id: true, normalized_name: true, strength: true },
+  // --- 2. Stock de la pharmacie démo (si elle existe encore) ----------------
+  // Après un reset de production il n'y a plus de pharmacie démo : le script
+  // doit alors remplir le catalogue sans échouer.
+  const pharmacy = await prisma.pharmacies.findFirst({
+    where: { license_number: "ML-PH-DEMO-1" },
+    select: { id: true, name: true },
   });
-  const idByKey = new Map(all.map((m) => [`${m.normalized_name}|${m.strength ?? ""}`, m.id]));
+  let inv = 0;
+  let ruptures = 0;
+  let bas = 0;
+  let stockAdded = 0;
+  if (!pharmacy) {
+    console.log("Aucune pharmacie démo (ML-PH-DEMO-1) : catalogue seul, stock ignoré.");
+  } else {
+    const all = await prisma.medicines.findMany({
+      select: { id: true, normalized_name: true, strength: true, form: true },
+    });
+    const idByKey = new Map(
+      all.map((m) => [
+        `${m.normalized_name}|${m.strength ?? ""}|${m.form ?? ""}`.toLowerCase(),
+        m.id,
+      ]),
+    );
+    const owned = new Set(
+      (
+        await prisma.inventory.findMany({
+          where: { pharmacy_id: pharmacy.id },
+          select: { medicine_id: true },
+        })
+      ).map((r) => r.medicine_id),
+    );
 
-  // --- 3. Stock pharmacie démo : la moitié du catalogue ---------------------
-  const owned = new Set(
-    (
-      await prisma.inventory.findMany({
-        where: { pharmacy_id: pharmacy.id },
-        select: { medicine_id: true },
-      })
-    ).map((r) => r.medicine_id),
-  );
+    const rows: Array<{
+      pharmacy_id: string;
+      medicine_id: string;
+      stock_qty: number;
+      price: number;
+    }> = [];
+    ALL_CATALOG.forEach(([name, , strength, form], i) => {
+      if (i % 2 !== 0) return; // une ligne sur deux pour un inventaire plausible
+      const id = idByKey.get(`${name}|${strength ?? ""}|${form}`.toLowerCase());
+      if (!id || owned.has(id)) return;
 
-  const rows: Array<{
-    pharmacy_id: string;
-    medicine_id: string;
-    stock_qty: number;
-    price: number;
-  }> = [];
-  CATALOG.forEach(([name, , strength, form], i) => {
-    if (i % 2 !== 0) return; // un ligne sur deux pour un inventaire fourni mais plausible
-    const id = idByKey.get(`${name}|${strength ?? ""}`);
-    if (!id || owned.has(id)) return;
-
-    const h = seeded(i);
-    const r = h % 100;
-    const stock = r < 8 ? 0 : r < 18 ? 1 + (h % 5) : 6 + (h % 115);
-    const prices = PRICE_BY_FORM[form] ?? DEFAULT_PRICES;
-    const price = prices[h % prices.length];
-    rows.push({ pharmacy_id: pharmacy.id, medicine_id: id, stock_qty: stock, price });
-  });
-  if (rows.length > 0) {
-    await prisma.inventory.createMany({ data: rows, skipDuplicates: true });
+      const h = seeded(i);
+      const r = h % 100;
+      const stock = r < 8 ? 0 : r < 18 ? 1 + (h % 5) : 6 + (h % 115);
+      const prices = PRICE_BY_FORM[form] ?? DEFAULT_PRICES;
+      const price = prices[h % prices.length];
+      rows.push({ pharmacy_id: pharmacy.id, medicine_id: id, stock_qty: stock, price });
+    });
+    if (rows.length > 0) {
+      await prisma.inventory.createMany({ data: rows, skipDuplicates: true });
+    }
+    stockAdded = rows.length;
+    inv = await prisma.inventory.count({ where: { pharmacy_id: pharmacy.id } });
+    ruptures = await prisma.inventory.count({
+      where: { pharmacy_id: pharmacy.id, stock_qty: 0 },
+    });
+    bas = await prisma.inventory.count({
+      where: { pharmacy_id: pharmacy.id, stock_qty: { gt: 0, lte: 5 } },
+    });
   }
 
-  // --- 4. Bilan -------------------------------------------------------------
+  // --- 3. Bilan -------------------------------------------------------------
   const meds = await prisma.medicines.count();
-  const inv = await prisma.inventory.count({ where: { pharmacy_id: pharmacy.id } });
-  const ruptures = await prisma.inventory.count({
-    where: { pharmacy_id: pharmacy.id, stock_qty: 0 },
-  });
-  const bas = await prisma.inventory.count({
-    where: { pharmacy_id: pharmacy.id, stock_qty: { gt: 0, lte: 5 } },
-  });
   console.log(`Catalogue : ${meds} médicaments (${missing.length} ajoutés).`);
-  console.log(`Stock de « ${pharmacy.name} » : ${inv} lignes (${ruptures} ruptures, ${bas} en stock bas).`);
+  if (pharmacy) {
+    console.log(
+      `Stock de « ${pharmacy.name} » : ${inv} lignes (${stockAdded} ajoutées, ${ruptures} ruptures, ${bas} en stock bas).`,
+    );
+  }
 }
 
 main()
