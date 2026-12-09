@@ -11,7 +11,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const serverUrl = process.env.CAPACITOR_SERVER_URL || "https://sahasantemali.com";
 
 const config: CapacitorConfig = {
-  appId: "app.lovable.sahasante",
+  appId: "ml.sahasantemali.app",
   appName: "SAHA Santé",
   webDir: "dist",
   server: {

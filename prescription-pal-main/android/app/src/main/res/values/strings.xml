@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SAHA Santé</string>
+    <string name="title_activity_main">SAHA Santé</string>
+    <string name="package_name">ml.sahasantemali.app</string>
+    <string name="custom_url_scheme">ml.sahasantemali.app</string>
+</resources>

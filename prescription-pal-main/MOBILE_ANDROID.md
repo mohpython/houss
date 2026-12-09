@@ -2,6 +2,10 @@
 
 L'app web est emballée avec **Capacitor** : le projet Android natif ouvre le site hébergé sur votre VPS (`server.url` dans `capacitor.config.ts`). Le site doit donc être en ligne (voir `DEPLOIEMENT.md`) avant de tester l'app mobile.
 
+> **Version Play Store préparée (9 décembre 2026)** : package
+> `ml.sahasantemali.app`, version `1.0.0` (versionCode 1), AAB signé avec la
+> clé `saha-upload.jks`. Guide complet : `play-store/README.md`.
+
 ## Prérequis (sur votre ordinateur)
 
 - **Node.js 22+** et npm.
@@ -60,9 +64,23 @@ Dans Android Studio : **Build → Generate Signed Bundle / APK → Android App B
 
 ## 6. Builder l'AAB signé
 
-Toujours dans Android Studio : **Build → Generate Signed Bundle → Android App Bundle → release**.
+Le plus simple est la ligne de commande, avec **JDK 21** :
 
-Le fichier `.aab` sort dans `android/app/release/`.
+```powershell
+cd android
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot"
+.\gradlew.bat bundleRelease --no-daemon
+```
+
+Le mot de passe et le chemin de la clé sont lus depuis
+`android/keystore.properties` (fichier ignoré par Git, à sauvegarder avec
+`android/keystore/saha-upload.jks`).
+
+Le fichier `.aab` sort dans
+`android/app/build/outputs/bundle/release/app-release.aab`.
+
+Dans Android Studio : **Build → Generate Signed Bundle → Android App Bundle → release**
+fonctionne aussi, en sélectionnant le même keystore.
 
 ## 7. Publier sur le Play Store
 
@@ -107,11 +125,17 @@ npx cap sync android
 
 ## Permissions déjà déclarées
 
-Capacitor + les plugins ajoutés déclarent automatiquement dans `AndroidManifest.xml` :
+Capacitor + les plugins ajoutés déclarent automatiquement les permissions
+suivantes (vérifiables dans l'AAB avec `aapt2 dump badging`) :
 - `INTERNET`, `ACCESS_NETWORK_STATE`
-- `CAMERA`, `READ_MEDIA_IMAGES`
-- `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`
+- `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` (pharmacies proches,
+  adresse de livraison)
 - `POST_NOTIFICATIONS`
+- `WAKE_LOCK`, réception Firebase (`com.google.android.c2dm.permission.RECEIVE`)
+
+La photo d'ordonnance passe par l'appareil photo système
+(`<input type="file" capture="environment">`), donc l'app n'a pas besoin de la
+permission `CAMERA` : c'est l'application photo de Android qui la gère.
 
 Vous pouvez vérifier / éditer dans `android/app/src/main/AndroidManifest.xml`.
 
