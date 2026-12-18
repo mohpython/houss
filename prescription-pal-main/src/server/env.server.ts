@@ -69,6 +69,10 @@ export const env = {
   get aiModelVision() {
     return str("AI_MODEL_VISION", "google/gemini-4-hydrogen");
   },
+  /** Modèle de secours utilisé si la lecture d'ordonnance échoue. Vide = désactivé. */
+  get aiModelVisionFallback() {
+    return str("AI_MODEL_VISION_FALLBACK", "google/gemini-3.8-flash");
+  },
   get aiModelText() {
     return str("AI_MODEL_TEXT", "google/gemini-4-hydrogen");
   },

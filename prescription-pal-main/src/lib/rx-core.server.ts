@@ -8,8 +8,9 @@ import { resolveRxDate, rxDateStatus } from "./date-utils";
 import { generateText, Output, NoObjectGeneratedError, APICallError } from "ai";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/server/db.server";
+import { env } from "@/server/env.server";
 import { readObject } from "@/server/storage.server";
-import { visionModel } from "@/server/ai.server";
+import { visionFallbackModel, visionModel } from "@/server/ai.server";
 import { toDateOnly } from "@/server/serialize";
 import {
   ABBREVIATION_HINT,
@@ -348,16 +349,47 @@ export async function runPrescriptionVisionAi(
     });
   }
 
-  const readOnce = () =>
+  /**
+   * Deux lectures sont prévues : la première avec le catalogue complet, la
+   * seconde (en secours) avec un modèle différent et une consigne plus courte.
+   * Le contenu image est construit une seule fois puis réutilisé.
+   */
+  const baseInstruction = String(userContent[0].text).split("\n\nKnown medicine names")[0];
+  const contentFor = (hintText: string) => {
+    const parts = userContent.map((part) => ({ ...part }));
+    parts[0] = {
+      type: "text",
+      text:
+        baseInstruction +
+        (hintText
+          ? `\n\nKnown medicine names in our partner pharmacies (use EXACTLY one of these spellings for the medicine name; put dosage in "strength"): ${hintText}`
+          : ""),
+    };
+    return parts;
+  };
+
+  type ReadOptions = {
+    model: ReturnType<typeof visionModel>;
+    hintText: string;
+    maxTokens: number;
+    effort: "medium" | "low";
+  };
+  const readOnce = (opts: ReadOptions) =>
     generateText({
-      model: visionModel(),
+      model: opts.model,
       system: SYSTEM_PROMPT + learnedHint,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      messages: [{ role: "user", content: userContent as any }],
+      messages: [{ role: "user", content: contentFor(opts.hintText) as any }],
       output: Output.object({ schema: ExtractionSchema }),
-      // Gemini 4 reasoning models use tokens for internal reasoning before
-      // producing JSON. Keep a generous cap so structured output is not cut off.
-      maxOutputTokens: 8192,
+      // Gemini 4/Gemini 3.8 consume part of the output budget for internal
+      // reasoning. 8192 tokens cut long prescriptions mid-JSON (intermittent
+      // "scan ne marche pas") : give the structured output room to finish.
+      maxOutputTokens: opts.maxTokens,
+      // Moins de raisonnement = moins de tokens consommés avant le JSON,
+      // donc moins de sorties tronquées et une réponse plus rapide.
+      providerOptions: { "saha-ai": { reasoningEffort: opts.effort } },
+      // Un appel IA bloqué ne doit pas laisser le patient sur un spinner infini.
+      abortSignal: AbortSignal.timeout(120_000),
       // Les 429 (quota Google saturé en rafale de tests) sont transitoires :
       // on insiste avec backoff exponentiel au lieu d'échouer après 3 essais
       // rapprochés (« Failed after 3 attempt ... Too many Request »).
@@ -366,13 +398,37 @@ export async function runPrescriptionVisionAi(
 
   let output: PrescriptionAiOutput;
   try {
-    output = (await readOnce()).output;
+    output = (
+      await readOnce({
+        model: visionModel(),
+        hintText: hint,
+        maxTokens: 32768,
+        effort: "medium",
+      })
+    ).output;
   } catch (err) {
-    // Le JSON du modèle arrive parfois tronqué ou mal formé (photo floue,
-    // sortie coupée). Une seconde lecture suffit presque toujours : sans cela,
-    // le patient devait reprendre sa photo pour une simple erreur de format.
-    if (!NoObjectGeneratedError.isInstance(err)) throw err;
-    output = (await readOnce()).output;
+    // JSON tronqué, quota saturé ou modèle indisponible : on retente
+    // automatiquement avec un autre modèle et une consigne plus courte.
+    const fallback = visionFallbackModel();
+    if (!fallback) throw err;
+    console.warn(
+      `[rx] lecture principale échouée (${err instanceof Error ? err.name : "erreur"}), secours ${env.aiModelVisionFallback}`,
+    );
+    try {
+      output = (
+        await readOnce({
+          model: fallback,
+          hintText: "",
+          maxTokens: 16384,
+          effort: "low",
+        })
+      ).output;
+    } catch (fallbackErr) {
+      // On garde l'erreur d'origine : elle est plus parlante pour l'utilisateur
+      // (quota du modèle principal, par exemple).
+      if (NoObjectGeneratedError.isInstance(err)) throw fallbackErr;
+      throw err;
+    }
   }
 
   // Le modèle renvoie parfois des fractions (0-1) au lieu de pourcentages
@@ -462,6 +518,11 @@ export function friendlyAiError(err: unknown): Error {
   }
   if (err instanceof Error) {
     const msg = err.message || "";
+    if (err.name === "AbortError" || /timeout|timed out|aborted/i.test(msg)) {
+      return new Error(
+        "La lecture a mis trop de temps. Réessayez : l'ordonnance est conservée, vous n'avez pas à la reprendre en photo.",
+      );
+    }
     if (msg.includes("No output generated") || msg.includes("NoObjectGeneratedError") || msg.includes("could not generate")) {
       return new Error("L'IA n'a pas pu générer de résultat. Réessayez avec une photo plus nette ou reformatez l'ordonnance.");
     }
@@ -497,14 +558,26 @@ export async function extractPrescriptionCore(
     throw new Error("Impossible d'accéder au fichier");
   }
 
+  const startedAt = Date.now();
+  console.info(
+    `[rx] ${rx.id} : lecture IA de ${Math.round(fileBytes.length / 1024)} Ko (${rx.file_mime})`,
+  );
+
   await prisma.prescriptions.update({ where: { id: rx.id }, data: { status: "processing" } });
 
   let output: PrescriptionAiOutput;
   try {
     output = await runPrescriptionVisionAi(fileBytes, rx.file_mime);
+    console.info(
+      `[rx] ${rx.id} : OK en ${Date.now() - startedAt} ms, ${output.medicines.length} médicament(s)`,
+    );
   } catch (err) {
     // 429 quota, coupure réseau, modèle indisponible : message actionnable
     // au lieu du brut « Failed after 3 attempt ... APICallError ».
+    const detail = err instanceof Error ? err.message : String(err);
+    console.warn(
+      `[rx] ${rx.id} : échec après ${Date.now() - startedAt} ms — ${detail.slice(0, 300)}`,
+    );
     throw friendlyAiError(err);
   }
 

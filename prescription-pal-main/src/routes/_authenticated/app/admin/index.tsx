@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getAdminDashboard, getIsAdmin } from "@/lib/admin-data.functions";
 import { subscribeRealtime } from "@/integrations/realtime/client";
-import { approvePharmacy } from "@/lib/pharmacy.functions";
+import { approvePharmacy, seedPharmacyStock } from "@/lib/pharmacy.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -85,6 +85,8 @@ function Admin() {
     delivered: 0,
   });
   const approve = useServerFn(approvePharmacy);
+  const fillStock = useServerFn(seedPharmacyStock);
+  const [seedingId, setSeedingId] = useState<string | null>(null);
   const { user } = Route.useRouteContext();
 
   const checkAdmin = useServerFn(getIsAdmin);
@@ -127,6 +129,21 @@ function Admin() {
       load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("common.error"));
+    }
+  };
+
+  const fill = async (pharmacyId: string) => {
+    setSeedingId(pharmacyId);
+    try {
+      const result = await fillStock({ data: { pharmacyId } });
+      toast.success(
+        t("admin.stockFilled", { name: result.pharmacyName, count: result.added }),
+      );
+      load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("common.error"));
+    } finally {
+      setSeedingId(null);
     }
   };
 
@@ -415,6 +432,20 @@ function Admin() {
                     onClick={() => act(p.id, "rejected")}
                   >
                     {t("pharm.reject")} {p.name}
+                  </Button>
+                </div>
+              )}
+              {p.status === "approved" && (
+                <div className="mt-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="min-h-11"
+                    onClick={() => void fill(p.id)}
+                    disabled={seedingId === p.id}
+                  >
+                    <Package className="mr-2 h-4 w-4" />
+                    {seedingId === p.id ? t("admin.stockFilling") : t("admin.stockFill")}
                   </Button>
                 </div>
               )}

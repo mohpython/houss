@@ -32,6 +32,16 @@ export function visionModel() {
   return aiProvider()(env.aiModelVision);
 }
 
+/**
+ * Modèle de secours pour la lecture d'ordonnances : si le modèle principal
+ * est momentanément indisponible ou sature (429), la scan retrie avec celui-ci
+ * au lieu d'échouer. Peut être désactivé en vidant AI_MODEL_VISION_FALLBACK.
+ */
+export function visionFallbackModel() {
+  const id = env.aiModelVisionFallback;
+  return id ? aiProvider()(id) : null;
+}
+
 /** Modèle texte (triage des symptômes). */
 export function textModel() {
   return aiProvider()(env.aiModelText);

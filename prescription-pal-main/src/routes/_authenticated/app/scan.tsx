@@ -119,6 +119,9 @@ function Scan() {
   const [phase, setPhase] = useState<Phase>(0);
   const [running, setRunning] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  /** Dernier fichier et ordonnance : un échec IA se relance sans reprendre la photo. */
+  const [lastFile, setLastFile] = useState<File | null>(null);
+  const [failedRxId, setFailedRxId] = useState<string | null>(null);
   const [review, setReview] = useState<string | null>(null);
   const [correction, setCorrection] = useState<CorrectionState | null>(null);
   const [manualDate, setManualDate] = useState("");
@@ -426,7 +429,9 @@ function Scan() {
     await continueToStep1(correction.rxId);
   };
 
-  const run = async (file: File) => {
+  const run = async (file: File, existingRxId: string | null = null) => {
+    setLastFile(file);
+    setFailedRxId(null);
     const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(!isPdf && file.type.startsWith("image/") ? URL.createObjectURL(file) : null);
@@ -437,13 +442,15 @@ function Scan() {
     setRunning(true);
     setPhase(1);
 
-    let rxId: string | null = null;
+    let rxId: string | null = existingRxId;
     try {
-      const uploaded = await uploadPrescriptionFile(file);
-      const inserted = await createFromUpload({
-        data: { path: uploaded.path, mime: uploaded.mime || file.type || "image/jpeg" },
-      });
-      rxId = inserted.id;
+      if (!rxId) {
+        const uploaded = await uploadPrescriptionFile(file);
+        const inserted = await createFromUpload({
+          data: { path: uploaded.path, mime: uploaded.mime || file.type || "image/jpeg" },
+        });
+        rxId = inserted.id;
+      }
 
       const res = (await extract({ data: { prescriptionId: rxId } })) as ExtractionResult;
       setPhase(1);
@@ -524,6 +531,7 @@ function Scan() {
         }
       }
       setFailed(msg);
+      if (rxId) setFailedRxId(rxId);
     } finally {
       setRunning(false);
     }
@@ -553,6 +561,8 @@ function Scan() {
   const reset = () => {
     setPhase(0);
     setFailed(null);
+    setLastFile(null);
+    setFailedRxId(null);
     setReview(null);
     setCorrection(null);
     setPendingRx(null);
@@ -592,6 +602,12 @@ function Scan() {
       : extraction && extraction.confidence >= 60
         ? "bg-warning/15 text-warning"
         : "bg-destructive/15 text-destructive";
+
+  /**
+   * Ordonnance supprimée entre la lecture et le devis (nettoyage, autre
+   * appareil) : réessayer avec le même identifiant échouera toujours.
+   */
+  const rxUnavailable = quotesError ? /introuvable/i.test(quotesError) : false;
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-6 py-8">
@@ -812,6 +828,17 @@ function Scan() {
           )}
           <AutoFlowProgress steps={steps} />
 
+          {running && !correction && (
+            <div
+              className="mt-4 flex items-center justify-center gap-2 text-sm text-foreground/70"
+              role="status"
+              aria-live="polite"
+            >
+              <Loader2 className="h-4 w-4 animate-spin" />
+              {t("scan.aiAnalyzing")}
+            </div>
+          )}
+
           {correction && (
             <div className="mt-6 space-y-4 text-center">
               <div className="flex items-center justify-center gap-2">
@@ -931,13 +958,19 @@ function Scan() {
           {pendingRx && !correction && !review && !failed && !quotes && !quoting && quotesError && (
             <div className="mt-6 space-y-3 text-center">
               <p className="text-sm text-destructive">{quotesError}</p>
-              <Button
-                onClick={() => deliveryLoc && pendingRx && loadQuotes(pendingRx, deliveryLoc)}
-                disabled={!deliveryLoc}
-                className="w-full rounded-full"
-              >
+              {!rxUnavailable && (
+                <Button
+                  onClick={() => deliveryLoc && pendingRx && loadQuotes(pendingRx, deliveryLoc)}
+                  disabled={!deliveryLoc}
+                  className="w-full rounded-full"
+                >
+                  <RotateCcw className="mr-2 h-4 w-4" />
+                  {t("auto.retry")}
+                </Button>
+              )}
+              <Button onClick={reset} className="w-full rounded-full">
                 <RotateCcw className="mr-2 h-4 w-4" />
-                {t("auto.retry")}
+                {t("scan.startOver")}
               </Button>
               <Button onClick={changeArea} variant="ghost" className="w-full rounded-full">
                 {t("delivery.change")}
@@ -1212,9 +1245,19 @@ function Scan() {
           {failed && !correction && (
             <div className="mt-6 space-y-3 text-center">
               <p className="text-sm text-destructive">{failed}</p>
-              <Button onClick={reset} disabled={running} className="rounded-full">
-                <RotateCcw className="mr-2 h-4 w-4" />
-                {t("auto.retry")}
+              {lastFile && (
+                <Button
+                  onClick={() => void run(lastFile, failedRxId)}
+                  disabled={running}
+                  className="w-full rounded-full"
+                >
+                  <RotateCcw className="mr-2 h-4 w-4" />
+                  {t("auto.retry")}
+                </Button>
+              )}
+              <Button onClick={reset} disabled={running} variant="ghost" className="w-full rounded-full">
+                <Camera className="mr-2 h-4 w-4" />
+                {t("scan.startOver")}
               </Button>
             </div>
           )}

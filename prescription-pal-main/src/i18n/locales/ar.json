@@ -256,7 +256,8 @@
     "fromPdf": "ارفع مستند PDF",
     "pdfSelected": "تم اختيار PDF — سيقرأ الذكاء الاصطناعي كل صفحة",
     "tipTitle": "نصيحة لتحليل جيد",
-    "tipBody": "تأكد من أن الوصفة واضحة وكاملة ومضاءة جيدًا."
+    "tipBody": "تأكد من أن الوصفة واضحة وكاملة ومضاءة جيدًا.",
+    "startOver": "بدء مسح جديد"
   },
   "rxList": {
     "title": "وصفاتي",
@@ -1163,7 +1164,10 @@
     "licensePrefix": "الترخيص:",
     "approve": "اعتماد",
     "valApproved": "معتمدة",
-    "valRejected": "مرفوضة"
+    "valRejected": "مرفوضة",
+    "stockFill": "ملء المخزون (الكتالوج الكامل)",
+    "stockFilling": "جارٍ ملء المخزون…",
+    "stockFilled": "تمت إضافة {{count}} من الأدوية في {{name}}."
   },
   "apptStatus": {
     "requested": "مطلوب",

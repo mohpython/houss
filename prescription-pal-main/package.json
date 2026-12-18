@@ -20,6 +20,7 @@
     "accounts:demo": "tsx --env-file-if-exists=.env scripts/create-demo-accounts.ts",
     "doctor:demo": "tsx --env-file-if-exists=.env scripts/seed-doctor-rx-demo.ts",
     "medicines:seed": "tsx --env-file-if-exists=.env scripts/seed-medicines.ts",
+    "stock:partners": "tsx --env-file-if-exists=.env scripts/seed-partner-stock.ts",
     "postinstall": "prisma generate",
     "db:import-supabase": "bash scripts/migrate-from-supabase.sh",
     "storage:import-supabase": "tsx --env-file-if-exists=.env scripts/migrate-storage-from-supabase.ts",

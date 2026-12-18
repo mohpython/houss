@@ -596,6 +596,10 @@ export const approvePharmacy = createServerFn({ method: "POST" })
         const { addRole } = await import("@/server/auth.server");
         await addRole(pharm.owner_user_id, "pharmacy_staff");
       }
+      // Une pharmacie approuvée est partenaire : elle reçoit immédiatement le
+      // catalogue dans son stock (idempotent, sans écraser les prix existants).
+      const { seedPartnerStock } = await import("@/server/partner-stock.server");
+      await seedPartnerStock(data.pharmacyId);
     }
 
     await prisma.audit_logs.create({
@@ -607,6 +611,35 @@ export const approvePharmacy = createServerFn({ method: "POST" })
       },
     });
     return { ok: true };
+  });
+
+/**
+ * (Re)remplit le stock d'une pharmacie partenaire avec le catalogue complet.
+ * Réservé à l'admin : permet de corriger le stock des pharmacies déjà
+ * approuvées sans passer par la base de données.
+ */
+export const seedPharmacyStock = createServerFn({ method: "POST" })
+  .middleware([requireAuth])
+  .validator((input: unknown) =>
+    z.object({ pharmacyId: z.string().uuid() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { isAdmin } = await import("@/server/authz.server");
+    if (!(await isAdmin(context.userId))) throw new Error("Accès admin requis");
+    const { seedPartnerStock } = await import("@/server/partner-stock.server");
+    const result = await seedPartnerStock(data.pharmacyId);
+
+    const { prisma } = await import("@/server/db.server");
+    await prisma.audit_logs.create({
+      data: {
+        actor_user_id: context.userId,
+        action: "pharmacy_stock_seeded",
+        entity: "pharmacy",
+        entity_id: data.pharmacyId,
+        meta: { added: result.added, total: result.total },
+      },
+    });
+    return toPlain(result);
   });
 
 async function requireAdmin(userId: string) {

@@ -256,7 +256,8 @@
     "fromPdf": "Upload a PDF document",
     "pdfSelected": "PDF selected — the AI will read every page",
     "tipTitle": "Tip for a good analysis",
-    "tipBody": "Make sure the prescription is clear, complete and well lit."
+    "tipBody": "Make sure the prescription is clear, complete and well lit.",
+    "startOver": "Start a new scan"
   },
   "rxList": {
     "title": "My prescriptions",
@@ -1163,7 +1164,10 @@
     "licensePrefix": "License:",
     "approve": "Approve",
     "valApproved": "Approved",
-    "valRejected": "Rejected"
+    "valRejected": "Rejected",
+    "stockFill": "Fill stock (full catalog)",
+    "stockFilling": "Filling stock…",
+    "stockFilled": "{{count}} medicine(s) added at {{name}}."
   },
   "apptStatus": {
     "requested": "Requested",

@@ -256,7 +256,8 @@
     "fromPdf": "Importer un document PDF",
     "pdfSelected": "PDF sélectionné — l'IA va lire chaque page",
     "tipTitle": "Conseil pour une bonne analyse",
-    "tipBody": "Assurez-vous que l'ordonnance est bien lisible, complète et bien éclairée."
+    "tipBody": "Assurez-vous que l'ordonnance est bien lisible, complète et bien éclairée.",
+    "startOver": "Recommencer le scan"
   },
   "rxList": {
     "title": "Mes ordonnances",
@@ -1163,7 +1164,10 @@
     "licensePrefix": "Licence :",
     "approve": "Approuver",
     "valApproved": "Approuvée",
-    "valRejected": "Refusée"
+    "valRejected": "Refusée",
+    "stockFill": "Remplir le stock (catalogue complet)",
+    "stockFilling": "Remplissage du stock…",
+    "stockFilled": "{{count}} médicament(s) ajouté(s) chez {{name}}."
   },
   "apptStatus": {
     "requested": "Demandé",
