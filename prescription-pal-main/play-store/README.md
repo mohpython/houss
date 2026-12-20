@@ -1,6 +1,6 @@
 # SAHA Santé — Préparation Google Play Store
 
-Dernière mise à jour : 9 décembre 2026.
+Dernière mise à jour : 20 décembre 2026.
 
 ## 1. Ce qui est prêt
 
@@ -21,7 +21,7 @@ Dernière mise à jour : 9 décembre 2026.
 - **Signature** : clé `upload`, certificat `CN=SAHA Sante, O=SAHA Sante, L=Bamako, C=ML`
 - **Empreinte SHA-256 du certificat** : `EA:CC:E1:D5:B4:07:9B:46:B2:15:C3:38:B1:D0:5E:9A:45:F0:23:85:D5:A8:6C:9D:0F:2C:39:C7:92:3B:EB:31`
 - **SHA-256 de l'AAB** : `D15EBB9635FBC19F0CC97F03CD6FD5B8D296951A9B63A49AE6B04AD8BFF7D4D1`
-- **SHA-256 de l'APK universel** : `377707BF5D06970B6F1734CF4D82880A9096F624BC6CE12666D435857B2D7E21`
+- **SHA-256 de l'APK universel** : `F3D732515CECA3155C00F90EBE9F4409BE319BA8432DD41140383B941DEDE4E9`
 
 L'AAB est signé (pas de signature debug) et vérifié avec `jarsigner`, `apksigner`,
 `bundletool` et `zipalign -P 16` (compatibilité pages 16 Ko). Il contient les
