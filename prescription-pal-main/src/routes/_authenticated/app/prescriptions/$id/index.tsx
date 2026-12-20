@@ -99,7 +99,11 @@ function Detail() {
   };
 
   const markVerified = async () => {
-    await markVerifiedFn({ data: { prescriptionId: id } }).catch(() => undefined);
+    const res = await markVerifiedFn({ data: { prescriptionId: id } }).catch(() => null);
+    if (!res?.ok) {
+      toast.error(t("common.error"));
+      return;
+    }
     setRx((r) => (r ? { ...r, status: "verified" } : r));
     toast.success(t("rxDetail.rxVerified"));
   };
@@ -122,6 +126,9 @@ function Detail() {
         toast.error(t("rxDetail.geoRequired"));
         return;
       }
+      // Le patient confirme la lecture en réservant : l'ordonnance passe de
+      // `extracted` à `verified` pour débloquer le paiement au checkout.
+      await markVerifiedFn({ data: { prescriptionId: id } }).catch(() => undefined);
       const r = await autoRoute({
         data: { prescriptionId: id, patientLat: geo.lat, patientLng: geo.lng },
       });

@@ -6,7 +6,7 @@ import {
   findNearbyPharmacies,
   createReservation,
 } from "@/lib/pharmacy.functions";
-import { getPrescriptionDetail } from "@/lib/prescriptions.functions";
+import { getPrescriptionDetail, markPrescriptionVerified } from "@/lib/prescriptions.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -83,6 +83,7 @@ function Pharmacies() {
   const findDbFn = useServerFn(findNearbyPharmacies);
   const createRes = useServerFn(createReservation);
   const getDetail = useServerFn(getPrescriptionDetail);
+  const markVerifiedFn = useServerFn(markPrescriptionVerified);
   const [pharms, setPharms] = useState<Pharm[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null);
@@ -144,6 +145,9 @@ function Pharmacies() {
     try {
       const availIds = pharm.availability.filter((a) => a.available).map((a) => a.itemId);
       const ids = availIds.length > 0 ? availIds : itemsAll;
+      // La réservation vaut confirmation de la lecture : l'ordonnance passe
+      // de `extracted` à `verified` pour débloquer le paiement au checkout.
+      await markVerifiedFn({ data: { prescriptionId: id } }).catch(() => undefined);
       const res = await createRes({
         data: {
           prescriptionId: id,

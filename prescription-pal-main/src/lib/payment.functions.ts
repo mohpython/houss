@@ -1,6 +1,24 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAuth } from "@/integrations/auth/middleware";
+import { prescriptionPayBlock, type PrescriptionPayState } from "./payment-config";
+
+/**
+ * Message d'erreur quand l'ordonnance n'est pas (encore) payable. Le paiement
+ * reste possible pour une ordonnance `extracted` (lue par l'IA et confirmée
+ * par le patient) : seuls un refus, une nouvelle photo demandée ou une
+ * analyse non terminée bloquent.
+ */
+function payableErrorMessage(rx: PrescriptionPayState): string {
+  const block = prescriptionPayBlock(rx);
+  if (block === "failed") {
+    return "Votre ordonnance n'a pas été validée par notre équipe.";
+  }
+  if (block === "retake") {
+    return "Notre équipe vous demande de reprendre la photo de votre ordonnance avant de payer.";
+  }
+  return "Votre ordonnance est en cours de vérification : le paiement n'est pas encore disponible.";
+}
 
 /**
  * Patient declares a mobile money transfer for their own unpaid reservation.
@@ -29,20 +47,16 @@ export const declareMobileMoneyPayment = createServerFn({ method: "POST" })
         id: true,
         patient_id: true,
         payment_status: true,
-        prescriptions: { select: { status: true } },
+        prescriptions: { select: { status: true, review_status: true } },
       },
     });
     if (!res || res.patient_id !== userId) throw new Error("Commande introuvable");
     if (res.payment_status === "paid") throw new Error("Cette commande est déjà payée");
 
-    // Sécurité métier : tant qu'aucun admin n'a validé l'ordonnance, le patient
-    // ne peut pas déclarer un paiement. La commande reste donc bloquée côté
-    // paiement tant qu'elle n'a pas été validée.
-    const rxStatus = res.prescriptions ? String(res.prescriptions.status) : null;
-    if (rxStatus !== "verified") {
-      throw new Error(
-        "Votre ordonnance est en cours de vérification par notre équipe : le paiement n'est pas encore disponible.",
-      );
+    // Sécurité métier : le patient peut payer une ordonnance validée ou
+    // simplement lue et confirmée (statut `extracted`).
+    if (prescriptionPayBlock(res.prescriptions)) {
+      throw new Error(payableErrorMessage(res.prescriptions));
     }
 
     await updateReservationAs(userId, data.reservationId, {
@@ -135,8 +149,9 @@ export const startOrangePayment = createServerFn({ method: "POST" })
         patient_id: true,
         payment_status: true,
         total_amount: true,
+        prescription_id: true,
         pharmacies: { select: { name: true, orange_merchant_key: true } },
-        prescriptions: { select: { status: true } },
+        prescriptions: { select: { status: true, review_status: true } },
       },
     });
     if (!res || res.patient_id !== userId) throw new Error("Commande introuvable");
@@ -144,13 +159,19 @@ export const startOrangePayment = createServerFn({ method: "POST" })
     if (!res.total_amount || res.total_amount <= 0) throw new Error("Montant invalide");
 
     // Sécurité métier : le paiement n'est possible que si l'ordonnance a été
-    // validée (admin). Tant qu'une vérification est en attente, on refuse : le
-    // bouton « Payer » doit rester inactif côté patient.
-    const rxStatus = res.prescriptions ? String(res.prescriptions.status) : null;
-    if (rxStatus !== "verified") {
-      throw new Error(
-        "Votre ordonnance est en cours de vérification par notre équipe : le paiement n'est pas encore disponible.",
-      );
+    // lue et confirmée par le patient (ou validée par l'équipe). Les
+    // ordonnances encore en analyse ou refusées restent bloquées.
+    if (prescriptionPayBlock(res.prescriptions)) {
+      throw new Error(payableErrorMessage(res.prescriptions));
+    }
+
+    // Le patient vient de confirmer sa lecture en lançant le paiement : une
+    // ordonnance simplement extraite devient validée.
+    if (res.prescriptions?.status !== "verified" && res.prescription_id) {
+      await prisma.prescriptions.updateMany({
+        where: { id: res.prescription_id, patient_id: userId },
+        data: { status: "verified" },
+      });
     }
 
     // Montant total = médicaments + livraison le cas échéant : tout va à la pharmacie.

@@ -4,10 +4,11 @@ import { getReservationCheckout } from "@/lib/reservations.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { startOrangePayment, getOrangePaymentStatus } from "@/lib/payment.functions";
 import { setFulfillmentMethod } from "@/lib/fulfillment.functions";
-import { DELIVERY_FEE, ORDER_FEE, formatAmount } from "@/lib/payment-config";
+import { DELIVERY_FEE, ORDER_FEE, canPayPrescription, formatAmount, prescriptionPayBlock } from "@/lib/payment-config";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Bike, Check, Loader2, MapPin, Store } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
@@ -48,7 +49,7 @@ type Row = {
   patient_lat: number | null;
   patient_lng: number | null;
   pharmacies: { name: string; address: string | null } | null;
-  prescriptions: { status: string; review_status: string } | null;
+  prescriptions: { status: string; review_status: string | null } | null;
   reservation_items: Array<{
     id: string;
     unit_price: number | null;
@@ -103,17 +104,22 @@ function Checkout() {
    * automatiquement dès que le paiement est confirmé.
    */
   const openOrangeWindow = (): Window | null => {
+    let w: Window | null = null;
     try {
-      const w = window.open("", "saha-orange-money", "width=560,height=780");
-      if (w) {
-        const msg = t("pay.orange.waiting", "Redirection vers Orange Money…");
-        w.document.title = msg;
-        w.document.body.innerHTML = `<p style="font-family:system-ui,sans-serif;padding:24px;color:#334155">${msg}</p>`;
-      }
-      return w;
+      w = window.open("", "saha-orange-money", "width=560,height=780");
     } catch {
       return null;
     }
+    if (w) {
+      try {
+        const msg = t("pay.orange.waiting", "Redirection vers Orange Money…");
+        w.document.title = msg;
+        w.document.body.innerHTML = `<p style="font-family:system-ui,sans-serif;padding:24px;color:#334155">${msg}</p>`;
+      } catch {
+        /* fenêtre non accessible : la redirection suivante suffit */
+      }
+    }
+    return w;
   };
 
   /**
@@ -141,7 +147,9 @@ function Checkout() {
           } catch {
             /* l'onglet est déjà fermé */
           }
+          orangeWindow.current = null;
           setWaitingOrange(false);
+          setOrangeBusy(false);
           router.navigate({ to: "/app/reservations/$id/track", params: { id } });
           return;
         }
@@ -152,9 +160,14 @@ function Checkout() {
           } catch {
             /* l'onglet est déjà fermé */
           }
+          orangeWindow.current = null;
+          // Sans cette remise à zéro, le bouton « Payer » restait inactif
+          // après un échec tant que la page n'était pas rechargée.
+          payingRef.current = false;
           setWaitingOrange(false);
+          setOrangeBusy(false);
           toast.error(t("pay.orange.failed", "Le paiement n'a pas abouti."));
-          router.navigate({ to: "/app/reservations/$id/checkout", params: { id } });
+          void load();
         }
       } catch {
         // Erreur réseau passagère : on continue de scruter.
@@ -171,22 +184,38 @@ function Checkout() {
         await pendingFulfillment.current;
       }
       const res = await startOrange({ data: { reservationId: id } });
-      if (res?.paymentUrl) {
-        if (popup && !popup.closed) {
-          orangeWindow.current = popup;
-          popup.location.href = res.paymentUrl;
-          setOrangeBusy(false);
-          setWaitingOrange(true);
-          watchOrangePayment();
-        } else {
-          // Onglet bloqué par le navigateur : on bascule sur l'onglet courant.
-          window.location.href = res.paymentUrl;
-        }
+      const paymentUrl = res?.paymentUrl;
+      if (!paymentUrl) {
+        throw new Error(t("pay.orange.noUrl", "Lien de paiement Orange Money indisponible."));
+      }
+      if (popup && !popup.closed) {
+        orangeWindow.current = popup;
+        popup.location.href = paymentUrl;
+        setOrangeBusy(false);
+        setWaitingOrange(true);
+        watchOrangePayment();
+      } else {
+        // Pas d'onglet séparé (WebView Android ou popup bloqué par le
+        // navigateur) : on surveille le paiement puis on ouvre la page Orange.
+        // Sur Android, Capacitor ouvre le navigateur externe et cette page
+        // reste active pour surveiller la confirmation ; sur le web, la page
+        // courante est remplacée et la page de retour prend le relais.
+        setOrangeBusy(false);
+        setWaitingOrange(true);
+        watchOrangePayment();
+        window.location.href = paymentUrl;
       }
     } catch (err) {
       payingRef.current = false;
-      toast.error(err instanceof Error ? err.message : t("pay.error"));
+      try {
+        popup?.close();
+      } catch {
+        /* déjà fermé */
+      }
+      orangeWindow.current = null;
+      setWaitingOrange(false);
       setOrangeBusy(false);
+      toast.error(err instanceof Error ? err.message : t("pay.error"));
     }
   };
 
@@ -259,6 +288,7 @@ function Checkout() {
 
   useEffect(() => {
     load();
+    return () => stopPolling();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -274,11 +304,25 @@ function Checkout() {
   const settled = row.payment_status !== "unpaid";
 
   /**
-   * Sécurité métier (validation admin) : le paiement n'est possible que si
-   * l'ordonnance a été validée. Tant qu'une vérification est en attente, le
-   * bouton « Payer » reste inactif.
+   * Le paiement est possible pour une ordonnance validée (`verified`) ou lue
+   * par l'IA et confirmée par le patient (`extracted`). Il reste bloqué
+   * uniquement si l'analyse n'est pas finie, en cas de refus ou de nouvelle
+   * photo demandée.
    */
-  const prescriptionVerified = row.prescriptions?.status === "verified";
+  const payBlock = prescriptionPayBlock(row.prescriptions);
+  const prescriptionVerified = canPayPrescription(row.prescriptions);
+  const payBlockedText =
+    payBlock === "failed"
+      ? t("pay.rxFailed", "Votre ordonnance n'a pas été validée par notre équipe.")
+      : payBlock === "retake"
+        ? t(
+            "pay.retakeNeeded",
+            "Notre équipe vous demande de reprendre la photo de votre ordonnance avant de payer.",
+          )
+        : t(
+            "pay.notVerified",
+            "Votre ordonnance est en cours de vérification : le paiement sera disponible dès qu'elle sera prête.",
+          );
 
   return (
     <div className="mx-auto max-w-md px-6 py-8">
@@ -412,10 +456,15 @@ function Checkout() {
             )}
           </p>
           <p className="text-xs text-muted-foreground">
-            {t(
-              "pay.orange.waitingHint",
-              "Terminez le paiement dans l'onglet Orange Money : cette page se fermera toute seule et vous arriverez sur le suivi de votre commande.",
-            )}
+            {Capacitor.isNativePlatform()
+              ? t(
+                  "pay.orange.waitingHintNative",
+                  "Terminez le paiement sur la page Orange Money. Dès qu'il est confirmé, votre commande passe au suivi : revenez dans l'application SAHA Santé.",
+                )
+              : t(
+                  "pay.orange.waitingHint",
+                  "Terminez le paiement dans l'onglet Orange Money : cet onglet se fermera tout seul et vous arriverez sur le suivi de votre commande.",
+                )}
           </p>
           <Button className="w-full rounded-full" variant="ghost" onClick={cancelOrange}>
             {t("pay.orange.cancel", "Annuler le paiement")}
@@ -436,22 +485,21 @@ function Checkout() {
       ) : (
         <div className="mt-6">
           {!prescriptionVerified ? (
-            <p className="mb-3 text-center text-xs text-foreground/60">
-              {t(
-                "pay.notVerified",
-                "Votre ordonnance est en cours de vérification : le paiement sera disponible dès que notre équipe aura validé votre ordonnance.",
-              )}
-            </p>
+            <p className="mb-3 text-center text-xs text-foreground/60">{payBlockedText}</p>
           ) : (
             <label
               htmlFor="order-fee-consent"
-              className="mb-3 flex cursor-pointer select-none items-start gap-3 rounded-2xl border border-border px-4 py-3 text-left text-sm text-foreground/80"
+              className={`mb-3 flex cursor-pointer select-none items-start gap-3 rounded-2xl border px-4 py-3 text-left text-sm transition-colors ${
+                orderFeeOk
+                  ? "border-primary/50 bg-primary/5 text-foreground"
+                  : "border-border text-foreground/80"
+              }`}
             >
               <Checkbox
                 id="order-fee-consent"
                 checked={orderFeeOk}
                 onCheckedChange={(v) => setOrderFeeOk(v === true)}
-                className="mt-0.5"
+                className="mt-0.5 h-5 w-5 shrink-0"
               />
               <span>{t("pay.orderFeeAccept")}</span>
             </label>
@@ -460,7 +508,13 @@ function Checkout() {
             className="w-full rounded-full"
             size="lg"
             disabled={orangeBusy || !prescriptionVerified || !orderFeeOk}
-            onClick={() => payOnline(openOrangeWindow())}
+            onClick={() => {
+              // Sur Android (WebView), pas d'onglet séparé : la page Orange
+              // Money s'ouvre dans le navigateur du téléphone et cette page
+              // continue de surveiller la confirmation du paiement.
+              const popup = Capacitor.isNativePlatform() ? null : openOrangeWindow();
+              void payOnline(popup);
+            }}
           >
             {orangeBusy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {orangeBusy

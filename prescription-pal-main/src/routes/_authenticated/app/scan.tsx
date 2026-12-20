@@ -24,7 +24,11 @@ import {
 import { uploadPrescriptionFile } from "@/integrations/storage/client";
 import { useServerFn } from "@tanstack/react-start";
 import { extractPrescription } from "@/lib/pharmacy.functions";
-import { createPrescriptionFromUpload, setPrescriptionDate } from "@/lib/prescriptions.functions";
+import {
+  createPrescriptionFromUpload,
+  markPrescriptionVerified,
+  setPrescriptionDate,
+} from "@/lib/prescriptions.functions";
 import { quoteReservation, createReservation } from "@/lib/delivery.functions";
 import { ORDER_FEE, formatAmount } from "@/lib/payment-config";
 import { flagPrescriptionForReview } from "@/lib/review.functions";
@@ -150,6 +154,7 @@ function Scan() {
   const flagForReview = useServerFn(flagPrescriptionForReview);
   const createFromUpload = useServerFn(createPrescriptionFromUpload);
   const saveRxDate = useServerFn(setPrescriptionDate);
+  const markVerifiedFn = useServerFn(markPrescriptionVerified);
 
   /**
    * Le lieu se choisit UNE fois, au début, avant de scanner. On pré-remplit
@@ -331,6 +336,10 @@ function Scan() {
     setQuotesError(null);
     setPhase(2);
     try {
+      // Le patient vient de confirmer la lecture IA en demandant les
+      // pharmacies : l'ordonnance passe de `extracted` à `verified`, ce qui
+      // débloque le paiement à l'étape checkout.
+      await markVerifiedFn({ data: { prescriptionId: rxId } }).catch(() => undefined);
       const res = (await quoteFn({
         data: { prescriptionId: rxId, ...locData(loc), fulfillmentMethod: "delivery" },
       })) as { quotes: Quote[] };

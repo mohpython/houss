@@ -742,6 +742,9 @@
     "delivery": "Livraison",
     "orderFee": "Frais de commande",
     "orderFeeAccept": "J'accepte les frais de commande de 100 FCFA, inclus dans le total à payer.",
+    "notVerified": "Votre ordonnance est en cours de vérification : le paiement sera disponible dès qu'elle sera prête.",
+    "rxFailed": "Votre ordonnance n'a pas été validée par notre équipe.",
+    "retakeNeeded": "Notre équipe vous demande de reprendre la photo de votre ordonnance avant de payer.",
     "total": "Total",
     "payWith": "Payer avec",
     "orange": {
@@ -759,6 +762,7 @@
       "waiting": "Redirection vers Orange Money…",
       "waitingTitle": "Paiement en cours sur la page Orange Money",
       "waitingHint": "Terminez le paiement dans l'onglet Orange Money : cet onglet se fermera tout seul et vous arriverez sur le suivi de votre commande.",
+      "waitingHintNative": "Terminez le paiement sur la page Orange Money. Dès qu'il est confirmé, votre commande passe au suivi : revenez dans l'application SAHA Santé.",
       "cancel": "Annuler le paiement",
       "failed": "Le paiement n'a pas abouti.",
       "redirecting": "Redirection…"

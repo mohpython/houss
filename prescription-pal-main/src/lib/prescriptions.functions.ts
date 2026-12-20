@@ -110,9 +110,16 @@ export const markPrescriptionVerified = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { prisma } = await import("@/server/db.server");
-    // Ancienne RLS : seul le patient propriétaire peut modifier (sinon aucun effet).
+    // Ancienne RLS : seul le patient propriétaire peut modifier (sinon aucun
+    // effet). Une ordonnance refusée (`failed`) ou dont l'équipe a demandé une
+    // nouvelle photo (`retake_requested`) ne peut pas être auto-validée.
     const res = await prisma.prescriptions.updateMany({
-      where: { id: data.prescriptionId, patient_id: userId },
+      where: {
+        id: data.prescriptionId,
+        patient_id: userId,
+        status: { in: ["uploaded", "processing", "extracted", "verified"] },
+        OR: [{ review_status: null }, { review_status: { not: "retake_requested" } }],
+      },
       data: { status: "verified" },
     });
     return { ok: res.count > 0 };

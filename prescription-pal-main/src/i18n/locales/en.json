@@ -742,6 +742,9 @@
     "delivery": "Delivery",
     "orderFee": "Order fee",
     "orderFeeAccept": "I accept the 100 FCFA order fee, included in the total to pay.",
+    "notVerified": "Your prescription is being reviewed: payment will be available as soon as it is ready.",
+    "rxFailed": "Your prescription was not validated by our team.",
+    "retakeNeeded": "Our team is asking you to retake the photo of your prescription before paying.",
     "total": "Total",
     "payWith": "Pay with",
     "orange": {
@@ -759,6 +762,7 @@
       "waiting": "Redirecting to Orange Money…",
       "waitingTitle": "Payment in progress on the Orange Money page",
       "waitingHint": "Complete the payment in the Orange Money tab: it will close by itself and you will land on your order tracking.",
+      "waitingHintNative": "Complete the payment on the Orange Money page. As soon as it is confirmed, your order moves to tracking: come back to the SAHA Santé app.",
       "cancel": "Cancel the payment",
       "failed": "The payment did not go through.",
       "redirecting": "Redirecting…"
