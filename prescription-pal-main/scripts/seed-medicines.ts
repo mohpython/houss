@@ -13,7 +13,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { EXTRA_CATALOG, ML_CATALOG, type CatalogRow } from "./catalog-ml";
+import { EXTRA_CATALOG, ML_CATALOG, ML_CONSUMABLES, type CatalogRow } from "./catalog-ml";
 
 // Prisma 7 exige un driver adapter (comme src/server/prisma-base.server.ts).
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
@@ -273,7 +273,7 @@ const CATALOG: Med[] = [
 const ALL_CATALOG: Med[] = (() => {
   const seen = new Set<string>();
   const out: Med[] = [];
-  for (const row of [...CATALOG, ...ML_CATALOG, ...EXTRA_CATALOG] as CatalogRow[]) {
+  for (const row of [...CATALOG, ...ML_CATALOG, ...ML_CONSUMABLES, ...EXTRA_CATALOG] as CatalogRow[]) {
     const key = `${row[0]}|${row[2] ?? ""}|${row[3]}`.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);

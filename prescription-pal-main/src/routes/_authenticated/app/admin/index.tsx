@@ -137,7 +137,10 @@ function Admin() {
     try {
       const result = await fillStock({ data: { pharmacyId } });
       toast.success(
-        t("admin.stockFilled", { name: result.pharmacyName, count: result.added }),
+        t("admin.stockFilled", {
+          name: result.pharmacyName,
+          count: result.added + result.restocked,
+        }),
       );
       load();
     } catch (err) {

@@ -2,9 +2,10 @@
  * Catalogue distributeur : M&L PHARMACEUTIQUE SARL (Bamako) + marques et
  * génériques courants au Mali.
  *
- * Source principale : `Liste_ML_Pharmaceutique.pdf` (108 médicaments DCI,
- * section 1). Les consommables (gaze, seringues, cathéters…) ne sont pas des
- * médicaments et ne sont donc pas importés ici.
+ * Sources :
+ * - `Liste_ML_Pharmaceutique.pdf` (108 lignes DCI, `ML_CATALOG`) ;
+ * - photos de la liste M&L 2026 (produits DCI + 23 consommables, `ML_CONSUMABLES`) ;
+ * - marques/génériques courants (`EXTRA_CATALOG`).
  *
  * Format : [normalized_name, generic_name, strength, form]
  * - normalized_name : minuscules SANS accent (clé de recherche du stock).
@@ -121,6 +122,37 @@ export const ML_CATALOG: CatalogRow[] = [
   ["vitamines b", null, null, "inj"],
   ["vitamine c", null, "500 mg", "inj"],
   ["vitamine k1", null, "10 mg", "inj"],
+];
+
+/**
+ * 23 consommables de la liste M&L Pharmaceutique SARL (gaze, cathéters,
+ * seringues, sutures...). Ajoutés au catalogue pour que les pharmacies
+ * partenaires les aient aussi en stock.
+ */
+export const ML_CONSUMABLES: CatalogRow[] = [
+  ["bande de gaze", null, "10 cm x 4.5 m", "consommable"],
+  ["catheter 18g vert", null, null, "consommable"],
+  ["catheter 20g rose", null, null, "consommable"],
+  ["catheter 22g bleu", null, null, "consommable"],
+  ["catheter 24g jaune", null, null, "consommable"],
+  ["compresses de gaze", null, "40x40", "consommable"],
+  ["compresse sterile", null, "40x40", "consommable"],
+  ["coton hydrophile", null, "100 g", "consommable"],
+  ["coton hydrophile", null, "500 g", "consommable"],
+  ["epicranien 22g noir", null, null, "consommable"],
+  ["epicranien 23g bleu", null, null, "consommable"],
+  ["gants steriles", null, "50 paires", "consommable"],
+  ["gants vrac", null, "100 pièces", "consommable"],
+  ["lame bistouri", null, "23n 24n", "consommable"],
+  ["perfuseur 21g", null, "sachet de 25", "consommable"],
+  ["poche a urine", null, "2 l", "consommable"],
+  ["pot a urine sterile", null, null, "consommable"],
+  ["seringue 10 cc", null, "b/100", "consommable"],
+  ["seringue 5 cc", null, "b/100", "consommable"],
+  ["seringue a insuline 1 ml", null, "b/100", "consommable"],
+  ["sparadrap", null, "18 cm x 5 m", "consommable"],
+  ["vicryl resorbable", null, "0; 1; 2; 2/0; 3/0", "consommable"],
+  ["vicryl non resorbable", null, "0; 1; 2; 2/0; 3/0", "consommable"],
 ];
 
 /** Compléments : marques et génériques fréquemment prescrits au Mali. */

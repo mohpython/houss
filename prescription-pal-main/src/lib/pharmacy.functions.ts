@@ -636,7 +636,7 @@ export const seedPharmacyStock = createServerFn({ method: "POST" })
         action: "pharmacy_stock_seeded",
         entity: "pharmacy",
         entity_id: data.pharmacyId,
-        meta: { added: result.added, total: result.total },
+        meta: { added: result.added, restocked: result.restocked, total: result.total },
       },
     });
     return toPlain(result);

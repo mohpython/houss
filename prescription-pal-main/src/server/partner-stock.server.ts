@@ -3,11 +3,13 @@
  *
  * Dès qu'une pharmacie est approuvée (partenaire), tout le catalogue
  * `medicines` est ajouté à son inventaire avec un stock et un prix FCFA
- * déterministes. Les lignes déjà présentes ne sont jamais écrasées : le
- * pharmacien reste propriétaire de ses quantités et de ses prix.
+ * déterministes. Les lignes déjà présentes ne sont jamais écrasées (prix et
+ * quantités du pharmacien conservés) SAUF celles en rupture (stock_qty <= 0) :
+ * elles sont remises en stock pour qu'aucun produit du catalogue ne reste
+ * indisponible chez une pharmacie partenaire.
  *
  * La fonction est idempotente : elle peut être appelée à nouveau sans créer
- * de doublons (constraint unique pharmacy_id + medicine_id).
+ * de doublons (contrainte unique pharmacy_id + medicine_id).
  */
 import { prisma } from "./db.server";
 
@@ -27,6 +29,7 @@ const PRICE_BY_FORM: Record<string, number[]> = {
   inhalateur: [2000, 3000, 4000, 5000],
   solution: [500, 1000, 1500, 2500],
   shampooing: [1000, 1500, 2000],
+  consommable: [150, 250, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 7000, 12000],
 };
 const DEFAULT_PRICES = [500, 1000, 1500];
 
@@ -40,9 +43,17 @@ function seeded(id: string): number {
   return h >>> 0;
 }
 
+/** Stock toujours positif (stock bas possible, jamais de rupture). */
+function stockFor(medicineId: string): number {
+  const hash = seeded(medicineId);
+  const r = hash % 100;
+  return r < 12 ? 1 + (hash % 5) : 6 + (hash % 115);
+}
+
 export type PartnerStockResult = {
   pharmacyName: string;
   added: number;
+  restocked: number;
   total: number;
 };
 
@@ -60,30 +71,30 @@ export async function seedPartnerStock(pharmacyId: string): Promise<PartnerStock
     }),
     prisma.inventory.findMany({
       where: { pharmacy_id: pharmacyId },
-      select: { medicine_id: true },
+      select: { medicine_id: true, stock_qty: true },
     }),
   ]);
 
-  const owned = new Set(existing.map((row) => row.medicine_id));
+  const existingQty = new Map(existing.map((row) => [row.medicine_id, row.stock_qty]));
   const rows: Array<{
     pharmacy_id: string;
     medicine_id: string;
     stock_qty: number;
     price: number;
   }> = [];
+  const restockIds: string[] = [];
 
   for (const med of medicines) {
-    if (owned.has(med.id)) continue;
+    if (existingQty.has(med.id)) {
+      if ((existingQty.get(med.id) ?? 0) <= 0) restockIds.push(med.id);
+      continue;
+    }
     const hash = seeded(med.id);
-    const r = hash % 100;
-    // Quelques ruptures et faibles stocks pour rester réaliste, mais la
-    // majorité des médicaments est disponible immédiatement.
-    const stock = r < 8 ? 0 : r < 18 ? 1 + (hash % 5) : 6 + (hash % 115);
     const prices = PRICE_BY_FORM[med.form ?? ""] ?? DEFAULT_PRICES;
     rows.push({
       pharmacy_id: pharmacyId,
       medicine_id: med.id,
-      stock_qty: stock,
+      stock_qty: stockFor(med.id),
       price: prices[hash % prices.length],
     });
   }
@@ -95,9 +106,20 @@ export async function seedPartnerStock(pharmacyId: string): Promise<PartnerStock
     });
   }
 
+  // Remet en stock les lignes existantes en rupture, sans toucher au prix.
+  for (const medicineId of restockIds) {
+    await prisma.inventory.update({
+      where: {
+        pharmacy_id_medicine_id: { pharmacy_id: pharmacyId, medicine_id: medicineId },
+      },
+      data: { stock_qty: stockFor(medicineId) },
+    });
+  }
+
   return {
     pharmacyName: pharmacy.name,
     added: rows.length,
-    total: owned.size + rows.length,
+    restocked: restockIds.length,
+    total: existing.length + rows.length,
   };
 }

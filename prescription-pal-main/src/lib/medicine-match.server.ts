@@ -595,6 +595,9 @@ export function catalogHint(catalog: CatalogMed[], max = 400): string {
   const seen = new Set<string>();
   const names: string[] = [];
   for (const m of catalog) {
+    // Les consommables (gaze, seringues...) sont dans le stock des pharmacies
+    // mais ne servent jamais à reconnaître un médicament d'ordonnance.
+    if (m.form === "consommable") continue;
     // Marque ET générique : le modèle peut écrire l'un ou l'autre, la
     // correspondance stock accepte les deux (insensible à la casse).
     for (const raw of [m.normalized_name, m.generic_name]) {
